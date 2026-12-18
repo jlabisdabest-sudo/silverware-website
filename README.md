@@ -1,0 +1,99 @@
+# Silverware website + monetisation starter
+
+## Selected plan
+- Free access: rewarded Offerwall.me offer completion -> 24-hour key.
+- Premium: one-time Stripe Checkout payment of £10 GBP -> lifetime key.
+- Delivery: key displayed on the website and sent by email (Resend).
+
+## Important status
+The website and Worker integration code are prepared, but this is NOT live until you create provider accounts, enter secrets, configure webhooks, and test in provider test modes. Never publish real credentials in GitHub.
+
+## 1) Publish website on GitHub Pages
+1. Create a public repo such as `silverware-website`.
+2. Upload the contents of this folder to the repository root.
+3. Settings -> Pages -> Deploy from a branch -> `main` -> `/(root)`.
+4. Wait for the public Pages URL.
+5. In `assets/access.js`, `assets/sponsor.js`, `assets/keys.js`, and `assets/success.js`, replace `https://REPLACE-WITH-YOUR-WORKER.workers.dev` with your actual Worker URL.
+6. Set the Turnstile site key in `sponsor.html` (the site key is public; the secret stays in Worker secrets).
+
+The main site release panel points to `jlabisdabest-sudo/silverware`.
+
+## 2) Cloudflare Worker + D1
+From `cloudflare-worker/`:
+```bash
+npm install -g wrangler
+wrangler login
+wrangler d1 create silverware-licenses
+```
+Put the returned database ID in `wrangler.toml`, then:
+```bash
+wrangler d1 execute silverware-licenses --remote --file=schema.sql
+wrangler secret put SITE_ORIGIN
+wrangler secret put SITE_URL
+wrangler secret put LICENSE_ENCRYPTION_KEY
+wrangler secret put TURNSTILE_SECRET
+wrangler secret put RESEND_API_KEY
+wrangler secret put EMAIL_FROM
+wrangler secret put STRIPE_SECRET_KEY
+wrangler secret put STRIPE_WEBHOOK_SECRET
+wrangler secret put OFFERWALL_PUBLIC_KEY
+wrangler secret put OFFERWALL_PRIVATE_SECRET
+wrangler deploy
+```
+`SITE_ORIGIN` must be the exact Pages origin (scheme + host, no path), e.g. `https://YOURNAME.github.io`. `SITE_URL` is the full public site base URL including the repository path if applicable, e.g. `https://YOURNAME.github.io/silverware-website`. Set both secrets. The Worker uses `SITE_ORIGIN` for CORS and `SITE_URL` for Stripe return URLs.
+
+Generate `LICENSE_ENCRYPTION_KEY` locally as a random 32-byte base64 string. Example with Node:
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+Keep it safe; losing it means previously issued keys cannot be decrypted for email or display. Never commit it.
+
+## 3) Stripe £10 lifetime checkout
+1. Create/verify your Stripe account and complete its business verification.
+2. In test mode, the Worker creates a Checkout Session server-side for exactly GBP 1000 (the Stripe API uses minor units: 1000 pence = £10).
+3. Add a webhook endpoint in Stripe Workbench pointing to `https://YOUR-WORKER.workers.dev/webhooks/stripe`.
+4. Subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, and `charge.dispute.created`.
+5. Copy the webhook signing secret (`whsec_...`) into `STRIPE_WEBHOOK_SECRET`.
+6. Test with Stripe test mode before switching to live keys.
+The Worker checks the signature against the raw request body, verifies paid status, GBP currency, exact amount, mode and stored order/session ID, and avoids issuing duplicate keys for the same order. It also revokes lifetime keys on `charge.refunded` and `charge.dispute.created`; a successful dispute outcome needs manual review/reactivation. Stripe's docs require raw-body signature verification and recommend deduplicating event IDs.
+
+## 4) Offerwall.me 24-hour access
+This package uses Offerwall.me as the initial offerwall adapter because its publisher docs provide a signed user-identity flow and server-to-server postbacks. This is a provider choice in the starter, not a guarantee of publisher approval.
+1. Register as a publisher at Offerwall.me and add your website placement. Their docs require the website/domain and provide a public API key and private placement secret.
+2. Set the postback URL in the placement to:
+   `https://YOUR-WORKER.workers.dev/webhooks/offerwallme`
+3. Copy the public API key to `OFFERWALL_PUBLIC_KEY` and the private placement secret to `OFFERWALL_PRIVATE_SECRET`.
+4. The Worker signs each claim's generated ID with HMAC-SHA256 for the signed offerwall URL. The provider's documented postback signature is MD5 of `subId + transId + reward + private secret`; the Worker verifies it server-side and deduplicates transaction IDs.
+5. Offerwall.me documents status `1` as a valid credit and status `2` as a reversal. A reversal revokes the associated key.
+6. Complete a real test offer in the provider's test environment and confirm postback delivery before launching.
+
+Offerwall.me signed-user IDs are mandatory on placements from 1 Oct 2026, so do not skip signed identity. The private placement secret never goes into website JavaScript.
+
+## 5) Email delivery with Resend
+1. Create a Resend account, verify a sender domain, and create an API key.
+2. Store the key in `RESEND_API_KEY`.
+3. Set `EMAIL_FROM` to a verified sender, e.g. `Silverware <keys@yourdomain.example>`.
+The Worker sends the key email after it has been stored. Resend supports API sending and idempotency keys; test delivery and spam placement before launch.
+
+## 6) Cloudflare Turnstile
+1. Create a Turnstile widget for your Pages hostname.
+2. Replace `REPLACE_WITH_TURNSTILE_SITE_KEY` in `sponsor.html` with its site key.
+3. Set the matching secret as `TURNSTILE_SECRET` in the Worker.
+Free key claims fail closed until Turnstile is configured.
+
+## Security model / limitations
+- The browser never receives Stripe, Offerwall.me private, Resend, encryption or admin secrets.
+- License keys are hashed for validation and AES-GCM encrypted only so they can be shown/emailed after issuance.
+- Stripe webhooks use timestamped HMAC verification; the payment amount/currency/order are checked server-side.
+- Offerwall postbacks use the provider's documented signature and unique transaction IDs.
+- The website cannot secure a desktop application by itself. The Silverware app must call the validation API over HTTPS and enforce its result; local checks can be patched.
+- This starter does not yet implement a full account system, device binding, customer self-service, tax/VAT configuration, refunds automation, or a full admin dashboard. Add refund/chargeback webhooks and revoke keys when required.
+- The generic provider adapter should be reviewed against your exact Offerwall.me placement settings and tested. Provider approval and availability are not guaranteed.
+- Add privacy notice, terms, contact details, refund policy and lawful data handling before accepting real users/payments. Do not collect unnecessary personal data. Ask an accountant/legal adviser about UK consumer rights, digital-content consent, VAT and refund obligations.
+
+## Provider references
+- Stripe Checkout and webhooks: https://docs.stripe.com/checkout/quickstart and https://docs.stripe.com/webhooks
+- Offerwall.me publisher docs: https://edge.offerwall.me/documentation and https://edge.offerwall.me/documentation/postback
+- Cloudflare Worker secrets: https://developers.cloudflare.com/workers/configuration/secrets/
+- Cloudflare D1: https://developers.cloudflare.com/d1/
+- Resend email API: https://resend.com/docs
