@@ -5,4 +5,4 @@ window.SW_API = "https://silverware-auth.jlabisdabest.workers.dev";
 window.SW_TURNSTILE_SITEKEY = "0x4AAAAAAG49SAU01ZuR_LlP";
 // Google sign-in: your OAuth "Web application" Client ID from console.cloud.google.com
 // (add this site's address under "Authorized JavaScript origins"). Leave as-is to hide the Google button.
-window.SW_GOOGLE_CLIENT_ID = "REPLACE_WITH_GOOGLE_CLIENT_ID";
+window.SW_GOOGLE_CLIENT_ID = "222364416954-cfeq87ckmj6aa9tana55hijoku9aa2dk.apps.googleusercontent.com";
