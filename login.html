@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#09090d"><title>Lifetime Login — Silverware</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><div class="noise"></div><div class="topline"></div>
+<header class="nav wrap"><a class="brand" href="index.html"><span class="brand-mark">S</span><span>SILVERWARE<span class="brand-dot">.</span></span></a><a class="back-link" href="access.html" style="margin:0">← ACCESS OPTIONS</a></header>
+<main class="key-page wrap"><section class="key-card">
+<div class="eyebrow"><span class="pulse"></span> LIFETIME / ACCOUNT LOGIN</div>
+<h1>LIFETIME<br><span class="gradient">LOGIN.</span></h1>
+<p>Lifetime access lives on your account. Sign in here, or in the launcher's LIFETIME screen, with the same email and password.</p>
+<div class="auth-tabs" role="tablist"><button type="button" class="auth-tab active" id="tab-login" role="tab" aria-selected="true">SIGN IN</button><button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false">CREATE ACCOUNT</button></div>
+<form id="auth-form" class="auth-form" novalidate>
+<label class="mono auth-label" for="auth-email">EMAIL</label><input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com">
+<label class="mono auth-label" for="auth-password">PASSWORD</label><input id="auth-password" type="password" autocomplete="current-password" required minlength="8" maxlength="200" placeholder="At least 8 characters">
+<div id="confirm-wrap" hidden><label class="mono auth-label" for="auth-confirm">CONFIRM PASSWORD</label><input id="auth-confirm" type="password" autocomplete="new-password" maxlength="200" placeholder="Repeat password"></div>
+<div id="turnstile-box" hidden style="margin:6px 0 4px"></div>
+<button class="button primary" id="auth-submit" type="submit" style="margin-top:16px">Sign in <span>↗</span></button>
+</form>
+<div class="key-message" id="auth-message" aria-live="polite"></div>
+<div class="key-warning">Passwords are stored as salted hashes on the server and are never sent anywhere except over HTTPS to the Silverware auth service. Use a password you don't use anywhere else.</div>
+</section></main>
+<footer class="footer"><div class="wrap footer-inner"><a class="brand" href="index.html"><span class="brand-mark">S</span><span>SILVERWARE<span class="brand-dot">.</span></span></a><span>INDEPENDENT PROJECT / 2026</span><a href="index.html">HOME ↗</a></div></footer>
+<script src="assets/config.js"></script><script src="assets/auth.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="assets/login.js"></script></body></html>

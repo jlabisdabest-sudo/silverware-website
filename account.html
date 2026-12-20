@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#09090d"><meta name="referrer" content="no-referrer"><title>Account — Silverware</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><div class="noise"></div><div class="topline"></div>
+<header class="nav wrap"><a class="brand" href="index.html"><span class="brand-mark">S</span><span>SILVERWARE<span class="brand-dot">.</span></span></a><nav class="nav-links"><a href="access.html">Access</a><a href="account.html">Account</a></nav></header>
+<main class="key-page wrap"><section class="key-card">
+<div class="eyebrow"><span class="pulse"></span> LIFETIME / YOUR ACCOUNT</div>
+<h1>YOUR<br><span class="gradient">ACCOUNT.</span></h1>
+<p id="account-loading" class="mono" style="font-size:11px">LOADING…</p>
+<div id="account-body" hidden>
+<div class="sponsor-placeholder" style="margin-top:6px"><b>SIGNED IN AS</b><strong class="mono" id="acc-email" style="font-size:14px;color:#fff;word-break:break-all"></strong></div>
+<div id="has-lifetime" hidden>
+<div class="sponsor-placeholder" style="margin-top:14px"><b>LIFETIME ACCESS · ACTIVE</b><strong class="mono" id="acc-key" style="font-size:15px;color:#fff;word-break:break-word"></strong><button class="button ghost" type="button" id="copy-key" style="margin-top:10px">Copy key</button></div>
+<p>To use Silverware, open the launcher, choose the <b>LIFETIME</b> screen and sign in with this email and your password. The key above is a backup reference only.</p>
+</div>
+<div id="no-lifetime" hidden>
+<p>This account doesn't have lifetime access yet.</p>
+<button class="button primary" type="button" id="buy-btn">Buy lifetime access · £10 <span>↗</span></button>
+<p style="margin-top:26px">Already bought a lifetime key before accounts existed? Link it to this account:</p>
+<form class="key-form" id="redeem-form" style="margin-top:8px"><input id="redeem-key" autocomplete="off" spellcheck="false" placeholder="SW-XXXXXX-XXXXXX-XXXXXX-XXXXXX" aria-label="Lifetime key"><button class="button ghost" type="submit">Link key</button></form>
+</div>
+<div class="key-message" id="acc-message" aria-live="polite"></div>
+<button class="button ghost" type="button" id="logout-btn" style="margin-top:24px">Sign out</button>
+</div>
+</section></main>
+<footer class="footer"><div class="wrap footer-inner"><a class="brand" href="index.html"><span class="brand-mark">S</span><span>SILVERWARE<span class="brand-dot">.</span></span></a><span>INDEPENDENT PROJECT / 2026</span><a href="index.html">HOME ↗</a></div></footer>
+<script src="assets/config.js"></script><script src="assets/auth.js"></script><script src="assets/account.js"></script></body></html>

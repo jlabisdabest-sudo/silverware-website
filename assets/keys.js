@@ -1,4 +1,4 @@
-const KEY_API_URL = "https://REPLACE-WITH-YOUR-WORKER.workers.dev";
+const KEY_API_URL = window.SW_API;
 const form = document.getElementById("key-form");
 form.addEventListener("submit", async (event) => {
   event.preventDefault();

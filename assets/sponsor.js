@@ -1,4 +1,4 @@
-const API = "https://REPLACE-WITH-YOUR-WORKER.workers.dev";
+const API = window.SW_API;
 const form = document.getElementById("free-form");
 const message = document.getElementById("sponsor-message");
 const startButton = document.getElementById("start-offerwall");

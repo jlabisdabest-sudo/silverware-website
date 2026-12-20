@@ -97,3 +97,30 @@ Free key claims fail closed until Turnstile is configured.
 - Cloudflare Worker secrets: https://developers.cloudflare.com/workers/configuration/secrets/
 - Cloudflare D1: https://developers.cloudflare.com/d1/
 - Resend email API: https://resend.com/docs
+
+## NEW: two access screens + login-only lifetime
+
+| | 24 HOUR | LIFETIME |
+|---|---|---|
+| Launcher screen | key box (`ACTIVATE`) | **email + password login** (`SIGN IN`) |
+| Website | `sponsor.html` (free key, no account) | **`login.html` / `account.html`** (account required to buy or view) |
+| Server check | `POST /api/validate` with `expect:"free24"` | `POST /api/login` (`client:"launcher"`) |
+
+Lifetime access belongs to an **account**, not a pasted key. The Worker only reports `valid:true` to the launcher when the account has an active lifetime licence that is linked to it (bought while logged in, or linked on `account.html` with "Link key").
+
+### Upgrade steps
+1. **Database** - new install: run `schema.sql`. Existing database: run `wrangler d1 execute silverware-licenses --remote --file=migration_accounts.sql` once.
+2. **Worker** - `wrangler deploy`. The Worker is now named `silverware-auth` so its URL is `https://silverware-auth.<your-subdomain>.workers.dev`, which is the host already compiled into the launcher (`kAuthHost`). If your URL differs, change `kAuthHost` in the launcher's `main.cpp` and `assets/config.js`.
+3. **Website** - set the Worker URL once in `assets/config.js` (it replaces the old per-file `REPLACE-WITH-YOUR-WORKER` edits) and put your Turnstile site key in `assets/config.js` **and** `sponsor.html`. Sign-up requires Turnstile, so account creation fails closed until it is configured.
+4. **Launcher** - set `kSiteUrl` in `main.cpp` to your real GitHub Pages URL, then rebuild with `build.bat`.
+
+### Endpoints added
+`POST /api/register`, `POST /api/login`, `GET /api/me`, `POST /api/logout`, `POST /api/redeem`. `/api/checkout` now requires a logged-in account. `POST /validate` is kept as an alias of `/api/validate`.
+
+### Security notes
+- Passwords: PBKDF2-SHA256 (100k iterations, Workers' max), per-user salt, constant-work check for unknown emails.
+- Login is rate-limited (8 tries / 15 min per email+IP, 40 / 15 min per IP); sign-up 5 / hour per IP; key linking 10 / hour per account.
+- The launcher never receives a website session token and never stores the password (only the email is remembered locally).
+- The website keeps its session token in `localStorage` for 30 days; "Sign out" revokes it server-side.
+- A login screen in a native EXE can still be patched out by someone determined. Keep anything valuable server-side.
+- Password reset is not implemented yet (needs an emailed reset link).

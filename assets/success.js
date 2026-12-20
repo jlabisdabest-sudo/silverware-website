@@ -1,4 +1,4 @@
-const API = "https://REPLACE-WITH-YOUR-WORKER.workers.dev";
+const API = window.SW_API;
 const params = new URLSearchParams(location.search);
 const sessionId = params.get("session_id");
 const keyOutput = document.getElementById("paid-key");

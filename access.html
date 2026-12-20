@@ -1,47 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Silverware Launcher</title>
-    <style>
-        body { background-color: #1a1a1a; color: white; font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .container { width: 300px; padding: 20px; background: #2a2a2a; border-radius: 8px; text-align: center; }
-        input { width: 90%; padding: 10px; margin: 10px 0; border: 1px solid #444; background: #333; color: white; border-radius: 4px; }
-        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
-        button:hover { background: #0056b3; }
-        .hidden { display: none; }
-        .lifetime-badge { background: gold; color: black; padding: 5px; border-radius: 4px; margin-bottom: 10px; font-weight: bold; }
-        .timer { font-size: 1.2em; color: #ffcc00; }
-    </style>
-</head>
-<body>
-
-<div class="container">
-    <!-- LOGIN SCREEN -->
-    <div id="login-screen">
-        <h2>Enter Key</h2>
-        <input type="text" id="keyInput" placeholder="SILVERWARE-XXXX...">
-        <button onclick="login()">Launch</button>
-        <p id="error-msg" style="color: red; display: none;"></p>
-    </div>
-
-    <!-- LIFETIME SCREEN -->
-    <div id="lifetime-screen" class="hidden">
-        <div class="lifetime-badge">LIFETIME LICENSE</div>
-        <h2>Welcome Back!</h2>
-        <p>You have full access.</p>
-        <button onclick="location.reload()">Logout</button>
-    </div>
-
-    <!-- 24HOUR SCREEN -->
-    <div id="24h-screen" class="hidden">
-        <h2>Session Active</h2>
-        <p>Expires in:</p>
-        <div id="countdown" class="timer">--:--:--</div>
-        <button onclick="location.reload()">Logout</button>
-    </div>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#09090d"><title>Get Access — Silverware</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><div class="noise"></div><div class="topline"></div>
+<header class="nav wrap"><a class="brand" href="index.html"><span class="brand-mark">S</span><span>SILVERWARE<span class="brand-dot">.</span></span></a><nav class="nav-links"><a href="index.html#features">Features</a><a href="index.html#download">Downloads</a><a href="access.html">Get access</a><a href="account.html">Account</a></nav></header>
+<main class="section wrap"><div class="eyebrow"><span class="pulse"></span> SILVERWARE / ACCESS OPTIONS</div>
+<h1 style="font-size:clamp(46px,7vw,78px);line-height:.94;letter-spacing:-.07em;margin:22px 0 14px">CHOOSE YOUR<br><span class="gradient">ACCESS.</span></h1>
+<p class="section-intro" style="max-width:560px">Choose an ad-supported 24-hour pass or a one-time £10 lifetime licence. The 24-hour pass is a free key. Lifetime is tied to a login account.</p>
+<div class="plans-grid">
+<article class="plan-card"><div class="plan-tag">AD-SUPPORTED ACCESS</div><h2>24 HOURS</h2><div class="plan-price">FREE<span>/ pass</span></div><p>Complete an eligible rewarded offer through the integrated offerwall to receive one temporary access key.</p><ul><li>One 24-hour access key</li><li>Expires automatically</li><li>Rewarded offerwall required</li></ul><a class="button ghost" href="sponsor.html">Get free key <span>↗</span></a></article>
+<article class="plan-card featured"><div class="plan-tag"><span class="pulse"></span> ONE-TIME PURCHASE</div><h2>LIFETIME</h2><div class="plan-price">£10<span>/ once</span></div><p>One payment for a lifetime licence. No recurring subscription. Added to your account after Stripe confirms payment.</p><ul><li>Lifetime key (no expiry)</li><li>No ad gate</li><li>One-time £10 GBP checkout</li><li>Sign in with your account — no key to paste</li></ul>
+<div id="lifetime-cta"><p class="mono" style="font-size:10px;color:#aaa;margin:0 0 12px">LIFETIME IS ACCOUNT-ONLY · LOG IN TO CONTINUE</p><a class="button primary" id="lifetime-buy" href="login.html?next=access.html">Log in to buy lifetime <span>↗</span></a><a class="text-link" id="lifetime-register" href="login.html?mode=register&next=access.html" style="margin-top:16px">CREATE AN ACCOUNT <span>↗</span></a><div class="key-message" id="lifetime-message" aria-live="polite"></div></div></article>
 </div>
-
-<script src="site.js"></script>
-</body>
-</html>
+<div class="key-warning" style="max-width:850px;margin-top:25px"><strong>Before launch:</strong> add your own terms, privacy notice, refund policy and contact details. The £10 checkout and offerwall only work after their provider credentials and webhook endpoints are configured.</div>
+</main><footer class="footer"><div class="wrap footer-inner"><a class="brand" href="index.html"><span class="brand-mark">S</span><span>SILVERWARE<span class="brand-dot">.</span></span></a><span>INDEPENDENT PROJECT / 2026</span><a href="index.html">HOME ↗</a></div></footer><script src="assets/config.js"></script><script src="assets/auth.js"></script><script src="assets/access.js"></script></body></html>
