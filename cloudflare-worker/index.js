@@ -3,7 +3,7 @@ const corsHeaders = (origin, env) => ({
   "Access-Control-Allow-Origin": origin === ALLOWED_ORIGIN(env) ? origin : "null",
   "Vary": "Origin",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Admin-Secret",
   "Content-Type": "application/json",
   "Cache-Control": "no-store"
 });
@@ -77,8 +77,46 @@ async function accountFromRequest(request, env) {
   return row;
 }
 const lifetimeLicenseFor = (env, accountId) => env.LICENSES.prepare(
-  "SELECT key_hash, key_ciphertext, key_iv FROM licenses WHERE account_id = ? AND plan = 'lifetime' AND status = 'active' LIMIT 1"
+  "SELECT key_hash, key_ciphertext, key_iv, hwid_hash FROM licenses WHERE account_id = ? AND plan = 'lifetime' AND status = 'active' LIMIT 1"
 ).bind(accountId).first();
+const isAdmin = (request, env) => {
+  if (!env.ADMIN_SECRET) return false;
+  const supplied = request.headers.get("X-Admin-Secret") || (request.headers.get("Authorization") || "").replace(/^Bearer /, "");
+  return safeEqual(supplied, env.ADMIN_SECRET);
+};
+const hashHwid = (hwid) => sha256(String(hwid).trim().toLowerCase());
+const validHwid = (h) => typeof h === "string" && h.trim().length >= 8 && h.length <= 200;
+// Binds a licence to the first PC that uses it. Returns false if it is bound to a different PC.
+async function bindDevice(env, keyHash, currentHash, hwid) {
+  const device = await hashHwid(hwid);
+  if (!currentHash) {
+    const r = await env.LICENSES.prepare("UPDATE licenses SET hwid_hash = ? WHERE key_hash = ? AND hwid_hash IS NULL").bind(device, keyHash).run();
+    if (r.meta?.changes) return true;
+    const again = await env.LICENSES.prepare("SELECT hwid_hash FROM licenses WHERE key_hash = ?").bind(keyHash).first();
+    return again?.hwid_hash === device;
+  }
+  return currentHash === device;
+}
+const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;
+// Accepts a username or an email address.
+const findAccount = (env, identifier) => {
+  const id = String(identifier || "").trim().toLowerCase();
+  return id.includes("@")
+    ? env.LICENSES.prepare("SELECT * FROM accounts WHERE email = ?").bind(id).first()
+    : env.LICENSES.prepare("SELECT * FROM accounts WHERE username_lc = ?").bind(id).first();
+};
+async function createAccount(env, { email, username, password, googleSub = null }) {
+  if (await env.LICENSES.prepare("SELECT 1 AS x FROM accounts WHERE email = ?").bind(email).first()) return { error: "An account with this email already exists" };
+  if (await env.LICENSES.prepare("SELECT 1 AS x FROM accounts WHERE username_lc = ?").bind(username.toLowerCase()).first()) return { error: "That username is taken" };
+  const pw = await hashPassword(password);
+  const accountId = crypto.randomUUID();
+  try {
+    await env.LICENSES.prepare(
+      "INSERT INTO accounts (account_id, email, username, username_lc, pw_hash, pw_salt, pw_iter, google_sub, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ).bind(accountId, email, username, username.toLowerCase(), pw.hash, pw.salt, pw.iterations, googleSub, nowIso()).run();
+  } catch (_) { return { error: "That username or email is already in use" }; }
+  return { accountId };
+}
 const readJson = async (request) => { try { return await request.json(); } catch { return null; } };
 
 async function sha256(value) {
@@ -339,16 +377,36 @@ export default {
     if ((url.pathname === "/api/validate" || url.pathname === "/validate") && request.method === "POST") {
       const body = await readJson(request);
       if (!body) return reply({ valid: false }, 400, origin, env);
-      const key = String(body.key || "").trim().toUpperCase();
+      const rawKey = String(body.key || "").trim();
+      const key = rawKey.toUpperCase();
+      const hasHwid = validHwid(body.hwid);
+      if (body.hwid !== undefined && !hasHwid) return reply({ valid: false, reason: "bad_hwid" }, 400, origin, env);
+
+      // Keys made by the old KV-based Worker (SILVERWARE-<hex>) still work if the KEYS binding is kept.
+      if (/^SILVERWARE-[A-Fa-f0-9]{48}$/.test(rawKey) && env.KEYS) {
+        const keyHash = await sha256(rawKey);
+        const rec = await env.KEYS.get(keyHash, "json");
+        let ok = !!rec && !rec.revoked && (rec.expiresAt === null || Date.now() < rec.expiresAt);
+        const plan = rec?.type === "lifetime" ? "lifetime" : "free24";
+        if (ok && body.expect === "free24" && plan !== "free24") return reply({ valid: false, reason: "wrong_plan" }, 200, origin, env);
+        if (ok && hasHwid) {
+          const device = await hashHwid(body.hwid);
+          if (!rec.hwidHash) { rec.hwidHash = device; rec.activatedAt = Date.now(); await env.KEYS.put(keyHash, JSON.stringify(rec)); }
+          else if (rec.hwidHash !== device) return reply({ valid: false, reason: "hwid_mismatch" }, 200, origin, env);
+        }
+        return reply({ valid: ok, plan: ok ? plan : null, expiresAt: ok ? rec.expiresAt : null }, 200, origin, env);
+      }
+
       if (!/^SW-[A-Z2-9]{6}-[A-Z2-9]{6}-[A-Z2-9]{6}-[A-Z2-9]{6}$/.test(key)) return reply({ valid: false }, 200, origin, env);
       const keyHash = await sha256(key);
-      const row = await env.LICENSES.prepare("SELECT plan, status, expires_at FROM licenses WHERE key_hash = ?").bind(keyHash).first();
-      let valid = !!row && row.status === "active" && (!row.expires_at || Date.parse(row.expires_at) > Date.now());
+      const row = await env.LICENSES.prepare("SELECT plan, status, expires_at, hwid_hash FROM licenses WHERE key_hash = ?").bind(keyHash).first();
+      const valid = !!row && row.status === "active" && (!row.expires_at || Date.parse(row.expires_at) > Date.now());
+      if (!valid) return reply({ valid: false, plan: null, expiresAt: null }, 200, origin, env);
       // The launcher's 24-HOUR screen only accepts 24-hour keys. Lifetime access is account login only.
-      if (valid && body.expect === "free24" && row.plan !== "free24") {
-        return reply({ valid: false, reason: "wrong_plan" }, 200, origin, env);
-      }
-      return reply({ valid, plan: valid ? row.plan : null, expiresAt: valid ? row.expires_at : null }, 200, origin, env);
+      if (body.expect === "free24" && row.plan !== "free24") return reply({ valid: false, reason: "wrong_plan" }, 200, origin, env);
+      if (hasHwid && !await bindDevice(env, keyHash, row.hwid_hash, body.hwid))
+        return reply({ valid: false, reason: "hwid_mismatch" }, 200, origin, env);
+      return reply({ valid: true, plan: row.plan, expiresAt: row.expires_at }, 200, origin, env);
     }
 
     if (url.pathname === "/api/checkout" && request.method === "POST") {
@@ -427,43 +485,78 @@ export default {
       const body = await readJson(request);
       if (!body) return reply({ error: "Invalid request" }, 400, origin, env);
       const email = normalizeEmail(body.email);
+      const username = String(body.username || "").trim();
       const password = String(body.password || "");
       if (!validEmail(email)) return reply({ error: "Enter a valid email address" }, 400, origin, env);
+      if (!USERNAME_RE.test(username)) return reply({ error: "Username must be 3-20 letters, numbers or underscores" }, 400, origin, env);
       if (password.length < 8 || password.length > 200) return reply({ error: "Password must be 8 to 200 characters" }, 400, origin, env);
       try {
         if (!await rateLimit(env, `register:${clientIp(request)}`, 5, 3600)) return reply({ error: "Too many sign-ups from this network. Try again later." }, 429, origin, env);
         if (!await verifyTurnstile(body.turnstileToken, request, env)) return reply({ error: "Complete the human verification first" }, 403, origin, env);
-        if (await env.LICENSES.prepare("SELECT 1 AS x FROM accounts WHERE email = ?").bind(email).first())
-          return reply({ error: "An account with this email already exists" }, 409, origin, env);
-        const pw = await hashPassword(password);
-        const accountId = crypto.randomUUID();
-        try {
-          await env.LICENSES.prepare("INSERT INTO accounts (account_id, email, pw_hash, pw_salt, pw_iter, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-            .bind(accountId, email, pw.hash, pw.salt, pw.iterations, nowIso()).run();
-        } catch (_) { return reply({ error: "An account with this email already exists" }, 409, origin, env); }
-        const token = await createSession(env, accountId);
-        return reply({ ok: true, token, email, hasLifetime: false }, 200, origin, env);
+        const made = await createAccount(env, { email, username, password });
+        if (made.error) return reply({ error: made.error }, 409, origin, env);
+        const token = await createSession(env, made.accountId);
+        return reply({ ok: true, token, email, username, hasLifetime: false }, 200, origin, env);
       } catch (_) { return reply({ error: "Could not create the account. Please try again." }, 503, origin, env); }
+    }
+
+    // Sign up / sign in with Google (Google Identity Services ID token).
+    if (url.pathname === "/api/google" && request.method === "POST") {
+      const body = await readJson(request);
+      if (!env.GOOGLE_CLIENT_ID) return reply({ error: "Google sign-in is not configured" }, 503, origin, env);
+      if (!body || typeof body.credential !== "string" || body.credential.length > 4000) return reply({ error: "Invalid request" }, 400, origin, env);
+      try {
+        if (!await rateLimit(env, `google:${clientIp(request)}`, 30, 3600)) return reply({ error: "Too many attempts. Try again later." }, 429, origin, env);
+        const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(body.credential)}`);
+        const info = await res.json();
+        const issuerOk = info.iss === "accounts.google.com" || info.iss === "https://accounts.google.com";
+        if (!res.ok || info.aud !== env.GOOGLE_CLIENT_ID || !issuerOk || String(info.email_verified) !== "true" || Number(info.exp) * 1000 <= Date.now() || !info.sub || !info.email)
+          return reply({ error: "Google sign-in could not be verified" }, 401, origin, env);
+        const email = normalizeEmail(info.email);
+        let account = await env.LICENSES.prepare("SELECT * FROM accounts WHERE google_sub = ?").bind(info.sub).first()
+                   || await env.LICENSES.prepare("SELECT * FROM accounts WHERE email = ?").bind(email).first();
+        if (account) {
+          if (!account.google_sub) await env.LICENSES.prepare("UPDATE accounts SET google_sub = ? WHERE account_id = ?").bind(info.sub, account.account_id).run();
+          const token = await createSession(env, account.account_id);
+          return reply({ ok: true, token, email: account.email, username: account.username, hasLifetime: !!await lifetimeLicenseFor(env, account.account_id) }, 200, origin, env);
+        }
+        // New Google user: they must pick a username and a launcher password first.
+        const username = String(body.username || "").trim(), password = String(body.password || "");
+        if (!username || !password) return reply({ ok: false, needsSetup: true, email }, 200, origin, env);
+        if (!USERNAME_RE.test(username)) return reply({ error: "Username must be 3-20 letters, numbers or underscores" }, 400, origin, env);
+        if (password.length < 8 || password.length > 200) return reply({ error: "Password must be 8 to 200 characters" }, 400, origin, env);
+        if (!await rateLimit(env, `register:${clientIp(request)}`, 5, 3600)) return reply({ error: "Too many sign-ups from this network. Try again later." }, 429, origin, env);
+        const made = await createAccount(env, { email, username, password, googleSub: info.sub });
+        if (made.error) return reply({ error: made.error }, 409, origin, env);
+        const token = await createSession(env, made.accountId);
+        return reply({ ok: true, token, email, username, hasLifetime: false }, 200, origin, env);
+      } catch (_) { return reply({ error: "Google sign-in failed. Please try again." }, 503, origin, env); }
     }
 
     if (url.pathname === "/api/login" && request.method === "POST") {
       const body = await readJson(request);
-      const email = normalizeEmail(body?.email);
+      const identifier = String(body?.username || body?.email || body?.identifier || "").trim();
       const password = String(body?.password || "");
       const fromLauncher = body?.client === "launcher";
-      if (!validEmail(email) || !password || password.length > 200)
+      if (!identifier || identifier.length > 254 || !password || password.length > 200)
         return reply({ ok: false, valid: false, reason: "bad_credentials" }, 401, origin, env);
       try {
         const ip = clientIp(request);
-        if (!await rateLimit(env, `login:${ip}:${email}`, 8, 900) || !await rateLimit(env, `login-ip:${ip}`, 40, 900))
+        if (!await rateLimit(env, `login:${ip}:${identifier.toLowerCase()}`, 8, 900) || !await rateLimit(env, `login-ip:${ip}`, 40, 900))
           return reply({ ok: false, valid: false, reason: "rate_limited" }, 429, origin, env);
-        const account = await env.LICENSES.prepare("SELECT * FROM accounts WHERE email = ?").bind(email).first();
+        const account = await findAccount(env, identifier);
         if (!await verifyPassword(password, account)) return reply({ ok: false, valid: false, reason: "bad_credentials" }, 401, origin, env);
-        const hasLifetime = !!await lifetimeLicenseFor(env, account.account_id);
+        const license = await lifetimeLicenseFor(env, account.account_id);
+        const hasLifetime = !!license;
+        if (fromLauncher && hasLifetime) {
+          if (!validHwid(body.hwid)) return reply({ ok: false, valid: false, reason: "bad_hwid" }, 400, origin, env);
+          if (!await bindDevice(env, license.key_hash, license.hwid_hash, body.hwid))
+            return reply({ ok: true, valid: false, reason: "hwid_mismatch" }, 200, origin, env);
+        }
         // The launcher only needs a yes/no, so it never receives a website session token.
         const token = fromLauncher ? undefined : await createSession(env, account.account_id);
         return reply({ ok: true, valid: hasLifetime, plan: hasLifetime ? "lifetime" : null,
-                       reason: hasLifetime ? undefined : "no_license", token, email }, 200, origin, env);
+                       reason: hasLifetime ? undefined : "no_license", token, email: account.email, username: account.username }, 200, origin, env);
       } catch (_) { return reply({ ok: false, valid: false, reason: "server_error" }, 503, origin, env); }
     }
 
@@ -471,7 +564,7 @@ export default {
       const account = await accountFromRequest(request, env);
       if (!account) return reply({ error: "Not logged in" }, 401, origin, env);
       const license = await lifetimeLicenseFor(env, account.account_id);
-      const out = { email: account.email, createdAt: account.created_at, hasLifetime: !!license };
+      const out = { email: account.email, username: (await env.LICENSES.prepare("SELECT username FROM accounts WHERE account_id = ?").bind(account.account_id).first())?.username, createdAt: account.created_at, hasLifetime: !!license };
       if (license) { try { out.key = await decryptKey(license.key_ciphertext, license.key_iv, env); } catch (_) {} }
       return reply(out, 200, origin, env);
     }
@@ -501,12 +594,42 @@ export default {
       return reply({ ok: true }, 200, origin, env);
     }
 
+    // ---- Admin (send your ADMIN_SECRET as X-Admin-Secret, or as a Bearer token) ----
+    if ((url.pathname === "/admin/issue" || url.pathname === "/admin/create") && request.method === "POST") {
+      if (!isAdmin(request, env)) return reply({ error: "Unauthorized" }, 401, origin, env);
+      const body = await readJson(request) || {};
+      const plan = (body.type === "lifetime" || body.plan === "lifetime") ? "lifetime" : "free24";
+      const who = body.username || body.email;
+      const account = plan === "lifetime" && who ? await findAccount(env, who) : null;
+      if (plan === "lifetime" && body.username && !account) return reply({ error: "No account with that username" }, 404, origin, env);
+      const email = account?.email || normalizeEmail(body.email) || "admin@silverware.local";
+      const expiresAt = plan === "free24" ? new Date(Date.now() + 24 * 3600 * 1000).toISOString() : null;
+      const made = await makeLicense(env, { plan, email, expiresAt, accountId: account?.account_id || null });
+      return reply({ success: true, key: made.key, type: plan === "free24" ? "24h" : "lifetime", plan, expiresAt, linkedToAccount: !!account }, 200, origin, env);
+    }
     if (url.pathname === "/admin/revoke" && request.method === "POST") {
-      if (!env.ADMIN_SECRET || request.headers.get("Authorization") !== `Bearer ${env.ADMIN_SECRET}`) return reply({ error: "Unauthorized" }, 401, origin, env);
-      let body; try { body = await request.json(); } catch { return reply({ error: "Invalid request" }, 400, origin, env); }
-      const keyHash = await sha256(String(body.key || "").trim().toUpperCase());
-      await env.LICENSES.prepare("UPDATE licenses SET status = 'revoked' WHERE key_hash = ?").bind(keyHash).run();
-      return reply({ ok: true }, 200, origin, env);
+      if (!isAdmin(request, env)) return reply({ error: "Unauthorized" }, 401, origin, env);
+      const body = await readJson(request) || {};
+      const key = String(body.key || "").trim();
+      if (!key) return reply({ error: "Missing key" }, 400, origin, env);
+      await env.LICENSES.prepare("UPDATE licenses SET status = 'revoked' WHERE key_hash = ?").bind(await sha256(key.toUpperCase())).run();
+      if (env.KEYS) { const h = await sha256(key); const rec = await env.KEYS.get(h, "json"); if (rec) { rec.revoked = true; await env.KEYS.put(h, JSON.stringify(rec)); } }
+      return reply({ success: true, message: "Key revoked" }, 200, origin, env);
+    }
+    // Reset the PC lock (e.g. the customer got a new PC). Pass {"key":"..."} or {"email":"..."}.
+    if (url.pathname === "/admin/unbind" && request.method === "POST") {
+      if (!isAdmin(request, env)) return reply({ error: "Unauthorized" }, 401, origin, env);
+      const body = await readJson(request) || {};
+      if (body.key) {
+        const key = String(body.key).trim();
+        await env.LICENSES.prepare("UPDATE licenses SET hwid_hash = NULL WHERE key_hash = ?").bind(await sha256(key.toUpperCase())).run();
+        if (env.KEYS) { const h = await sha256(key); const rec = await env.KEYS.get(h, "json"); if (rec) { rec.hwidHash = null; await env.KEYS.put(h, JSON.stringify(rec)); } }
+      } else if (body.email || body.username) {
+        const account = await findAccount(env, body.username || body.email);
+        if (!account) return reply({ error: "Account not found" }, 404, origin, env);
+        await env.LICENSES.prepare("UPDATE licenses SET hwid_hash = NULL WHERE account_id = ?").bind(account.account_id).run();
+      } else return reply({ error: "Send key, username or email" }, 400, origin, env);
+      return reply({ success: true, message: "Device binding reset" }, 200, origin, env);
     }
     return reply({ error: "Not found" }, 404, origin, env);
   }

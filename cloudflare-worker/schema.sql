@@ -2,6 +2,9 @@
 CREATE TABLE IF NOT EXISTS accounts (
   account_id TEXT PRIMARY KEY,
   email TEXT NOT NULL UNIQUE,
+  username TEXT,
+  username_lc TEXT UNIQUE,
+  google_sub TEXT UNIQUE,
   pw_hash TEXT NOT NULL,
   pw_salt TEXT NOT NULL,
   pw_iter INTEGER NOT NULL,
@@ -33,6 +36,7 @@ CREATE TABLE IF NOT EXISTS licenses (
   order_id TEXT UNIQUE,
   claim_id TEXT UNIQUE,
   account_id TEXT,
+  hwid_hash TEXT,
   email_sent_at TEXT,
   created_at TEXT NOT NULL
 );

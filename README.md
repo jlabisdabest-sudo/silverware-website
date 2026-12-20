@@ -124,3 +124,21 @@ Lifetime access belongs to an **account**, not a pasted key. The Worker only rep
 - The website keeps its session token in `localStorage` for 30 days; "Sign out" revokes it server-side.
 - A login screen in a native EXE can still be patched out by someone determined. Keep anything valuable server-side.
 - Password reset is not implemented yet (needs an emailed reset link).
+
+## Unified Worker: PC lock, admin routes, old KV keys
+- **PC lock:** a key / lifetime licence binds to the first PC that uses it (hash of the Windows MachineGuid). Another PC gets "already activated on another PC".
+- **Admin** (send `X-Admin-Secret: <ADMIN_SECRET>`): `POST /admin/create` `{"type":"24h"}` or `{"type":"lifetime","email":"..."}`, `POST /admin/revoke` `{"key":"..."}`, `POST /admin/unbind` `{"key":"..."}` or `{"email":"..."}`.
+- **Old keys:** if your old KV binding `KEYS` is still attached, old `SILVERWARE-...` keys keep working.
+
+### Cloudflare dashboard setup (no wrangler)
+1. Storage & Databases -> D1 -> Create `silverware-licenses`; open its Console and run `schema.sql`.
+2. Workers & Pages -> your Worker -> Settings -> Bindings: add D1 binding named `LICENSES` -> that database. Keep the old KV binding `KEYS` if you want old keys to work.
+3. Settings -> Variables and Secrets: `ADMIN_SECRET` (existing is fine), `LICENSE_ENCRYPTION_KEY` (random 32 bytes, base64), `SITE_ORIGIN` (e.g. https://yourname.github.io), `TURNSTILE_SECRET` (for sign-up). Stripe/Resend/Offerwall secrets only when you go live.
+4. Edit code -> paste `cloudflare-worker/index.js` -> Deploy.
+
+## Usernames + Google sign-up
+- Every account has a **username** (3-20 letters/numbers/underscore, unique, case-insensitive). The launcher's LIFETIME screen logs in with **username + password**; the website accepts username or email.
+- **Google:** new Google users verify with Google, then choose a username and a *launcher password* (Google accounts have no password otherwise). Existing accounts with the same verified email are linked automatically.
+- **Setup:** Google Cloud Console -> APIs & Services -> Credentials -> Create OAuth client ID -> *Web application*; add your site (e.g. https://yourname.github.io) under **Authorized JavaScript origins**. Put the Client ID in `assets/config.js` (`SW_GOOGLE_CLIENT_ID`) AND as a Worker variable `GOOGLE_CLIENT_ID` (must be identical). If your OAuth consent screen is in "Testing", add yourself as a test user.
+- Admin routes accept `{"username":"..."}` as well as email.
+- If your D1 `accounts` table already exists, run the `ALTER TABLE` lines at the bottom of `migration_accounts.sql`.

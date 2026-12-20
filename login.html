@@ -5,19 +5,26 @@
 <main class="key-page wrap"><section class="key-card">
 <div class="eyebrow"><span class="pulse"></span> LIFETIME / ACCOUNT LOGIN</div>
 <h1>LIFETIME<br><span class="gradient">LOGIN.</span></h1>
-<p>Lifetime access lives on your account. Sign in here, or in the launcher's LIFETIME screen, with the same email and password.</p>
+<p>Lifetime access lives on your account. Sign in here, or in the launcher's LIFETIME screen, with the same <b>username</b> and password.</p>
 <div class="auth-tabs" role="tablist"><button type="button" class="auth-tab active" id="tab-login" role="tab" aria-selected="true">SIGN IN</button><button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false">CREATE ACCOUNT</button></div>
 <form id="auth-form" class="auth-form" novalidate>
-<label class="mono auth-label" for="auth-email">EMAIL</label><input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com">
+<div id="username-wrap" hidden><label class="mono auth-label" for="auth-username">USERNAME (SHOWN IN THE LAUNCHER)</label><input id="auth-username" type="text" autocomplete="username" maxlength="20" placeholder="3-20 letters, numbers, _"></div>
+<label class="mono auth-label" for="auth-email" id="email-label">USERNAME OR EMAIL</label><input id="auth-email" type="text" autocomplete="username" required maxlength="254" placeholder="username or you@example.com">
 <label class="mono auth-label" for="auth-password">PASSWORD</label><input id="auth-password" type="password" autocomplete="current-password" required minlength="8" maxlength="200" placeholder="At least 8 characters">
 <div id="confirm-wrap" hidden><label class="mono auth-label" for="auth-confirm">CONFIRM PASSWORD</label><input id="auth-confirm" type="password" autocomplete="new-password" maxlength="200" placeholder="Repeat password"></div>
 <div id="turnstile-box" hidden style="margin:6px 0 4px"></div>
 <button class="button primary" id="auth-submit" type="submit" style="margin-top:16px">Sign in <span>↗</span></button>
 </form>
+<div id="google-area" hidden><div class="mono" style="font-size:10px;color:#8f8a9d;text-align:center;margin:22px 0 12px">— OR —</div><div id="google-btn" style="display:flex;justify-content:center"></div></div>
+<form id="google-setup" class="auth-form" hidden novalidate><p class="mono" style="font-size:11px;margin:20px 0 0">GOOGLE VERIFIED <b id="google-email"></b>. CHOOSE A USERNAME AND A LAUNCHER PASSWORD TO FINISH.</p>
+<label class="mono auth-label" for="g-username">USERNAME</label><input id="g-username" type="text" maxlength="20" autocomplete="username" placeholder="3-20 letters, numbers, _">
+<label class="mono auth-label" for="g-password">LAUNCHER PASSWORD</label><input id="g-password" type="password" maxlength="200" autocomplete="new-password" placeholder="At least 8 characters">
+<button class="button primary" id="g-submit" type="submit" style="margin-top:16px">Finish sign-up <span>↗</span></button></form>
 <div class="key-message" id="auth-message" aria-live="polite"></div>
 <div class="key-warning">Passwords are stored as salted hashes on the server and are never sent anywhere except over HTTPS to the Silverware auth service. Use a password you don't use anywhere else.</div>
 </section></main>
 <footer class="footer"><div class="wrap footer-inner"><a class="brand" href="index.html"><span class="brand-mark">S</span><span>SILVERWARE<span class="brand-dot">.</span></span></a><span>INDEPENDENT PROJECT / 2026</span><a href="index.html">HOME ↗</a></div></footer>
 <script src="assets/config.js"></script><script src="assets/auth.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="assets/login.js"></script></body></html>

@@ -9,7 +9,7 @@ async function load() {
   catch (_) { $("account-loading").textContent = "COULD NOT REACH THE SERVER."; return; }
   if (!res.ok) { SW.clearToken(); location.replace("login.html?next=account.html"); return; }
   $("account-loading").hidden = true; $("account-body").hidden = false;
-  $("acc-email").textContent = res.data.email;
+  $("acc-email").textContent = res.data.email; $("acc-username").textContent = res.data.username || "";
   $("has-lifetime").hidden = !res.data.hasLifetime; $("no-lifetime").hidden = res.data.hasLifetime;
   if (res.data.hasLifetime) $("acc-key").textContent = res.data.key || "Key available by email";
 }
