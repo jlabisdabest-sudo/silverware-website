@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#09090d"><title>Free 24-Hour Pass — Silverware</title><link rel="stylesheet" href="assets/style.css"><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#09090d"><title>Free 24-Hour Pass — Silverware</title><link rel="stylesheet" href="assets/style.css"><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script></head>
 <body><div class="noise"></div><div class="topline"></div><header class="nav wrap"><a class="brand" href="index.html"><span class="brand-mark">S</span><span>SILVERWARE<span class="brand-dot">.</span></span></a><a class="back-link" href="access.html">← ACCESS OPTIONS</a></header>
 <main class="key-page wrap"><section class="key-card"><div class="eyebrow"><span class="pulse"></span> FREE PASS / REWARDED OFFERWALL</div><h1>UNLOCK YOUR<br><span class="gradient">24 HOURS.</span></h1>
 <p>Enter your email, complete human verification, then open the rewarded offerwall. When the provider confirms an eligible completion to our server, your key will appear here and be emailed to you.</p>
 <form id="free-form"><label class="mono" for="free-email" style="font-size:10px;color:#aaa">EMAIL FOR KEY DELIVERY</label><input id="free-email" type="email" required placeholder="you@example.com" style="width:100%;margin:9px 0 16px;background:#09090d;border:1px solid #494154;color:white;padding:14px">
-<div class="cf-turnstile" data-sitekey="REPLACE_WITH_TURNSTILE_SITE_KEY" data-theme="dark"></div>
+<div id="ts-box"></div>
 <button class="button primary" id="start-offerwall" type="submit" style="margin-top:18px">Open rewarded offers <span>↗</span></button></form>
 <div class="key-message" id="sponsor-message" aria-live="polite">FREE KEY CLAIMS REQUIRE A VERIFIED OFFER COMPLETION.</div>
 <div id="free-result" hidden class="sponsor-placeholder"><b>YOUR SILVERWARE KEY</b><strong class="mono" id="issued-key" style="font-size:16px;color:#fff;word-break:break-word">—</strong><span id="issued-expiry"></span><button class="button ghost" type="button" id="copy-issued-key">Copy key</button></div>

@@ -69,3 +69,8 @@ document.getElementById("copy-issued-key")?.addEventListener("click", async () =
     message.textContent = "KEY COPIED.";
   }
 });
+// The Turnstile site key now lives only in assets/config.js.
+(function renderTurnstile() {
+  if (window.turnstile) window.turnstile.render("#ts-box", { sitekey: window.SW_TURNSTILE_SITEKEY, theme: "dark" });
+  else setTimeout(renderTurnstile, 300);
+})();

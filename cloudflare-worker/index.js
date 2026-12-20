@@ -273,10 +273,12 @@ async function handleOfferwallPostback(request, env) {
       ? await env.LICENSES.prepare("SELECT * FROM licenses WHERE key_hash = ?").bind(existing.key_hash).first()
       : null;
     if (priorLicense && !priorLicense.email_sent_at) {
-      const priorKey = await decryptKey(priorLicense.key_ciphertext, priorLicense.key_iv, env);
-      await sendLicenseEmail(priorLicense.email, priorKey, priorLicense.plan, priorLicense.expires_at, env, transId);
-      await env.LICENSES.prepare("UPDATE licenses SET email_sent_at = ? WHERE key_hash = ?")
-        .bind(nowIso(), priorLicense.key_hash).run();
+      try { // email is best-effort: the key is already shown on the website
+        const priorKey = await decryptKey(priorLicense.key_ciphertext, priorLicense.key_iv, env);
+        await sendLicenseEmail(priorLicense.email, priorKey, priorLicense.plan, priorLicense.expires_at, env, transId);
+        await env.LICENSES.prepare("UPDATE licenses SET email_sent_at = ? WHERE key_hash = ?")
+          .bind(nowIso(), priorLicense.key_hash).run();
+      } catch (_) {}
     }
     return new Response("ok", { status: 200 });
   }
@@ -296,10 +298,12 @@ async function handleOfferwallPostback(request, env) {
   ).bind(transId, subId, reward, license?.key_hash || null, nowIso()).run();
 
   if (license && !license.email_sent_at) {
-    const key = await decryptKey(license.key_ciphertext, license.key_iv, env);
-    await sendLicenseEmail(license.email, key, license.plan, license.expires_at, env, transId);
-    await env.LICENSES.prepare("UPDATE licenses SET email_sent_at = ? WHERE key_hash = ?")
-      .bind(nowIso(), license.key_hash).run();
+    try { // email is best-effort: a missing/failed email must not make the provider retry forever
+      const key = await decryptKey(license.key_ciphertext, license.key_iv, env);
+      await sendLicenseEmail(license.email, key, license.plan, license.expires_at, env, transId);
+      await env.LICENSES.prepare("UPDATE licenses SET email_sent_at = ? WHERE key_hash = ?")
+        .bind(nowIso(), license.key_hash).run();
+    } catch (_) {}
   }
   return new Response("ok", { status: 200 });
 }
