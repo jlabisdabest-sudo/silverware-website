@@ -18,7 +18,7 @@ const randomPart = () => {
   const bytes = crypto.getRandomValues(new Uint8Array(6));
   return Array.from(bytes, b => chars[b % chars.length]).join("");
 };
-const newLicenseKey = () => `SW-${randomPart()}-${randomPart()}-${randomPart()}-${randomPart()}`;
+const newLicenseKey = () => `SILVERWARE-${randomPart()}-${randomPart()}-${randomPart()}-${randomPart()}`;
 const normalizeEmail = (s) => String(s || "").trim().toLowerCase().slice(0, 254);
 const validEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
 const nowIso = () => new Date().toISOString();
@@ -132,17 +132,22 @@ function safeEqual(a, b) {
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
+// Accepts a base64 32-byte key, or ANY text (stretched to 32 bytes with SHA-256), so a mistyped secret can't crash the Worker.
+async function encryptionKeyBytes(env) {
+  const secret = env.LICENSE_ENCRYPTION_KEY || "";
+  if (!secret) throw new Error("LICENSE_ENCRYPTION_KEY secret is not set");
+  try { const raw = unb64(secret); if (raw.length === 32) return raw; } catch (_) {}
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret)));
+}
 async function encryptKey(key, env) {
-  const raw = unb64(env.LICENSE_ENCRYPTION_KEY || "");
-  if (raw.length !== 32) throw new Error("LICENSE_ENCRYPTION_KEY must be a base64-encoded 32-byte key");
+  const raw = await encryptionKeyBytes(env);
   const cryptoKey = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cryptoKey, new TextEncoder().encode(key));
   return { ciphertext: b64(ciphertext), iv: b64(iv) };
 }
 async function decryptKey(ciphertext, iv, env) {
-  const raw = unb64(env.LICENSE_ENCRYPTION_KEY || "");
-  if (raw.length !== 32) throw new Error("LICENSE_ENCRYPTION_KEY is not configured");
+  const raw = await encryptionKeyBytes(env);
   const cryptoKey = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
   const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(iv) }, cryptoKey, unb64(ciphertext));
   return new TextDecoder().decode(plain);
@@ -339,7 +344,7 @@ function md5Hex(input) {
   return hex(out);
 }
 
-export default {
+const worker = {
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin") || "";
@@ -397,7 +402,7 @@ export default {
         return reply({ valid: ok, plan: ok ? plan : null, expiresAt: ok ? rec.expiresAt : null }, 200, origin, env);
       }
 
-      if (!/^SW-[A-Z2-9]{6}-[A-Z2-9]{6}-[A-Z2-9]{6}-[A-Z2-9]{6}$/.test(key)) return reply({ valid: false }, 200, origin, env);
+      if (!/^(?:SILVERWARE|SW)-[A-Z2-9]{6}-[A-Z2-9]{6}-[A-Z2-9]{6}-[A-Z2-9]{6}$/.test(key)) return reply({ valid: false }, 200, origin, env);
       const keyHash = await sha256(key);
       const row = await env.LICENSES.prepare("SELECT plan, status, expires_at, hwid_hash FROM licenses WHERE key_hash = ?").bind(keyHash).first();
       const valid = !!row && row.status === "active" && (!row.expires_at || Date.parse(row.expires_at) > Date.now());
@@ -581,7 +586,7 @@ export default {
       if (!account) return reply({ error: "Log in first" }, 401, origin, env);
       const body = await readJson(request);
       const key = String(body?.key || "").trim().toUpperCase();
-      if (!/^SW-[A-Z2-9]{6}-[A-Z2-9]{6}-[A-Z2-9]{6}-[A-Z2-9]{6}$/.test(key)) return reply({ error: "That is not a valid key format" }, 400, origin, env);
+      if (!/^(?:SILVERWARE|SW)-[A-Z2-9]{6}-[A-Z2-9]{6}-[A-Z2-9]{6}-[A-Z2-9]{6}$/.test(key)) return reply({ error: "That is not a valid key format" }, 400, origin, env);
       if (!await rateLimit(env, `redeem:${account.account_id}`, 10, 3600)) return reply({ error: "Too many attempts. Try again later." }, 429, origin, env);
       const row = await env.LICENSES.prepare("SELECT plan, status, account_id FROM licenses WHERE key_hash = ?").bind(await sha256(key)).first();
       if (!row || row.plan !== "lifetime" || row.status !== "active") return reply({ error: "That is not an active lifetime key" }, 404, origin, env);
@@ -632,5 +637,17 @@ export default {
       return reply({ success: true, message: "Device binding reset" }, 200, origin, env);
     }
     return reply({ error: "Not found" }, 404, origin, env);
+  }
+};
+
+// Any unexpected crash returns a readable message instead of Cloudflare's bare "error code: 1101".
+export default {
+  async fetch(request, env) {
+    try { return await worker.fetch(request, env); }
+    catch (e) {
+      console.error(e);
+      return new Response(JSON.stringify({ error: "Server error: " + (e && e.message ? e.message : String(e)) }),
+        { status: 500, headers: corsHeaders(request.headers.get("Origin") || "", env) });
+    }
   }
 };
