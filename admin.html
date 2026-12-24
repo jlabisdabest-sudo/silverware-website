@@ -2,398 +2,200 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
-  <meta name="theme-color" content="#09090d">
-  <title>Admin — Silverware</title>
-  <link rel="stylesheet" href="assets/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Silverware Admin</title>
+<link rel="stylesheet" href="assets/style.css">
 </head>
-
 <body>
 <div class="noise"></div>
 <div class="topline"></div>
 
 <header class="nav wrap">
-  <a class="brand" href="index.html">
-    <span class="brand-mark">S</span>
-    <span>SILVERWARE<span class="brand-dot">.</span></span>
-  </a>
-  <span class="mono" style="font-size:11px;color:#8f8a9d">ADMIN</span>
+<a class="brand" href="index.html">
+<span class="brand-mark">S</span>
+<span>SILVERWARE<span class="brand-dot">.</span></span>
+</a>
+<span class="mono">ADMIN</span>
 </header>
 
 <main class="key-page wrap">
 <section class="key-card" style="max-width:920px">
 
-  <div class="eyebrow">
-    <span class="pulse"></span> ADMIN PANEL
-  </div>
+<div class="eyebrow"><span class="pulse"></span> ADMIN PANEL</div>
+<h1>MANAGE<br><span class="gradient">EVERYTHING.</span></h1>
 
-  <h1>MANAGE<br><span class="gradient">EVERYTHING.</span></h1>
+<div id="gate">
+<p>Enter your admin secret.</p>
+<form id="gate-form" class="auth-form">
+<label class="mono auth-label" for="secret">ADMIN SECRET</label>
+<input id="secret" type="password" autocomplete="off" required>
+<button class="button primary" type="submit">Unlock ↗</button>
+</form>
+<div class="key-message" id="gate-msg"></div>
+</div>
 
-  <!-- LOGIN -->
-  <div id="gate">
-    <p>Enter your admin secret. It is kept only in this browser tab and is cleared when you close it.</p>
+<div id="panel" hidden>
 
-    <form id="gate-form" class="auth-form" novalidate>
-      <label class="mono auth-label" for="secret">ADMIN SECRET</label>
-      <input id="secret" type="password" autocomplete="off" required>
-      <button class="button primary" type="submit" style="margin-top:16px">
-        Unlock <span>↗</span>
-      </button>
-    </form>
+<div class="auth-tabs">
+<button type="button" class="auth-tab active" data-tab="accounts">ACCOUNTS</button>
+<button type="button" class="auth-tab" data-tab="keys">KEYS</button>
+<button type="button" class="auth-tab" data-tab="actions">ACTIONS</button>
+<button type="button" class="auth-tab" data-tab="dll">DLL UPLOAD</button>
+</div>
 
-    <div class="key-message" id="gate-msg" aria-live="polite"></div>
-  </div>
+<div id="tab-accounts">
+<div class="sponsor-placeholder">
+<b>ACCOUNTS</b>
+<span id="acc-page"></span>
+<button class="button ghost" id="acc-prev" type="button">Prev</button>
+<button class="button ghost" id="acc-next" type="button">Next</button>
+</div>
+<div class="table-wrap">
+<table class="admin-table">
+<thead><tr><th>Username</th><th>Email</th><th>Lifetime</th><th>Created</th></tr></thead>
+<tbody id="acc-body"></tbody>
+</table>
+</div>
+</div>
 
-  <!-- ADMIN PANEL -->
-  <div id="panel" hidden>
+<div id="tab-keys" hidden>
+<div class="sponsor-placeholder">
+<b>KEYS</b>
+<span id="key-page"></span>
+<button class="button ghost" id="key-prev" type="button">Prev</button>
+<button class="button ghost" id="key-next" type="button">Next</button>
+</div>
+<div class="table-wrap">
+<table class="admin-table">
+<thead><tr><th>Plan</th><th>Status</th><th>Owner</th><th>PC lock</th><th>Expires</th><th>Created</th></tr></thead>
+<tbody id="key-body"></tbody>
+</table>
+</div>
+</div>
 
-    <div class="auth-tabs" role="tablist">
-      <button type="button" class="auth-tab active" data-tab="accounts">ACCOUNTS</button>
-      <button type="button" class="auth-tab" data-tab="keys">KEYS</button>
-      <button type="button" class="auth-tab" data-tab="actions">ISSUE / REVOKE / RESET</button>
-      <button type="button" class="auth-tab" data-tab="dll">DLL UPLOAD</button>
-    </div>
+<div id="tab-actions" hidden>
+<div class="sponsor-placeholder">
+<b>ISSUE A 24-HOUR KEY</b>
+<button class="button primary" id="issue-24" type="button">Create key</button>
+<p id="issued-key"></p>
+</div>
+<div class="sponsor-placeholder">
+<b>GIVE LIFETIME</b>
+<form id="life-form" class="key-form">
+<input id="life-user" placeholder="username">
+<button class="button ghost">Grant lifetime</button>
+</form>
+</div>
+<div class="sponsor-placeholder">
+<b>REVOKE KEY</b>
+<form id="revoke-form" class="key-form">
+<input id="revoke-key" placeholder="SILVERWARE-...">
+<button class="button ghost">Revoke</button>
+</form>
+</div>
+<div class="sponsor-placeholder">
+<b>RESET PC LOCK</b>
+<form id="unbind-form" class="key-form">
+<input id="unbind-what" placeholder="key or username">
+<button class="button ghost">Reset lock</button>
+</form>
+</div>
+</div>
 
-    <!-- ACCOUNTS -->
-    <div id="tab-accounts">
+<div id="tab-dll" hidden>
+<div class="sponsor-placeholder">
+<b>UPLOAD SILVERWARE BUILD</b>
+<p class="dll-description">Drag a DLL from File Explorer into the box below, or click the box to browse.</p>
 
-      <div class="sponsor-placeholder admin-toolbar">
-        <div>
-          <b>ACCOUNTS</b>
-          <span class="mono" id="acc-page" style="font-size:11px;color:#8f8a9d"></span>
-        </div>
-        <div>
-          <button class="button ghost" type="button" id="acc-prev">‹ Prev</button>
-          <button class="button ghost" type="button" id="acc-next">Next ›</button>
-        </div>
-      </div>
+<div id="dll-drop-zone" class="dll-drop-zone">
+<div class="dll-upload-icon">⇧</div>
+<strong>DRAG AND DROP YOUR DLL HERE</strong>
+<p>OR CLICK TO SELECT</p>
+<span>SUPPORTED FILE: .DLL</span>
+</div>
 
-      <div class="table-wrap">
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th>Username</th>
-              <th>Email</th>
-              <th>Lifetime</th>
-              <th>Created</th>
-            </tr>
-          </thead>
-          <tbody id="acc-body"></tbody>
-        </table>
-      </div>
-    </div>
+<input id="dll-file" type="file" accept=".dll" hidden>
 
-    <!-- KEYS -->
-    <div id="tab-keys" hidden>
+<div id="dll-file-info">NO FILE SELECTED</div>
 
-      <div class="sponsor-placeholder admin-toolbar">
-        <div>
-          <b>KEYS</b>
-          <span class="mono" id="key-page" style="font-size:11px;color:#8f8a9d"></span>
-        </div>
-        <div>
-          <button class="button ghost" type="button" id="key-prev">‹ Prev</button>
-          <button class="button ghost" type="button" id="key-next">Next ›</button>
-        </div>
-      </div>
+<div class="dll-progress">
+<div id="dll-progress-bar"></div>
+</div>
+<div id="dll-progress-text">0%</div>
 
-      <div class="table-wrap">
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th>Plan</th>
-              <th>Status</th>
-              <th>Owner</th>
-              <th>PC lock</th>
-              <th>Expires</th>
-              <th>Created</th>
-            </tr>
-          </thead>
-          <tbody id="key-body"></tbody>
-        </table>
-      </div>
+<button class="button primary" id="dll-upload-btn" type="button">UPLOAD DLL ↗</button>
 
-      <p class="mono" style="font-size:10px;color:#8f8a9d">
-        Full keys are never shown here. To revoke or reset a key, paste it in the ISSUE / REVOKE / RESET tab.
-      </p>
-    </div>
+<div id="dll-status" class="key-message">WAITING FOR DLL...</div>
 
-    <!-- ACTIONS -->
-    <div id="tab-actions" hidden>
+<div class="dll-hash-box">
+<div>SHA-256</div>
+<code id="dll-hash">NOT CALCULATED</code>
+</div>
+</div>
+</div>
 
-      <div class="sponsor-placeholder">
-        <b>ISSUE A 24-HOUR KEY</b>
-        <button class="button primary" type="button" id="issue-24">
-          Create 24-hour key <span>↗</span>
-        </button>
-        <p id="issued-key" class="mono issued-key"></p>
-      </div>
-
-      <div class="sponsor-placeholder admin-box">
-        <b>GIVE LIFETIME TO A USERNAME</b>
-        <form id="life-form" class="key-form">
-          <input id="life-user" placeholder="username" autocomplete="off">
-          <button class="button ghost" type="submit">Grant lifetime</button>
-        </form>
-      </div>
-
-      <div class="sponsor-placeholder admin-box">
-        <b>REVOKE A KEY</b>
-        <form id="revoke-form" class="key-form">
-          <input id="revoke-key" placeholder="SILVERWARE-XXXXXX-..." autocomplete="off" spellcheck="false">
-          <button class="button ghost" type="submit">Revoke</button>
-        </form>
-      </div>
-
-      <div class="sponsor-placeholder admin-box">
-        <b>RESET A PC LOCK (KEY OR USERNAME)</b>
-        <form id="unbind-form" class="key-form">
-          <input id="unbind-what" placeholder="key or username" autocomplete="off" spellcheck="false">
-          <button class="button ghost" type="submit">Reset lock</button>
-        </form>
-      </div>
-    </div>
-
-    <!-- DLL UPLOAD -->
-    <div id="tab-dll" hidden>
-
-      <div class="sponsor-placeholder">
-        <b>UPLOAD NEW SILVERWARE BUILD</b>
-
-        <p class="dll-description">
-          Drag your DLL into the upload area or click to browse.
-          Your build will be uploaded to your Cloudflare R2 storage.
-        </p>
-
-        <div id="dll-drop-zone"
-             class="dll-drop-zone"
-             role="button"
-             tabindex="0"
-             aria-label="Choose or drop a DLL file">
-
-          <div class="dll-upload-icon">⇧</div>
-          <b>DROP YOUR DLL HERE</b>
-          <p>OR CLICK TO BROWSE FILES</p>
-          <span class="dll-format">DLL FILES ONLY</span>
-
-          <input
-            id="dll-file"
-            type="file"
-            accept=".dll,application/octet-stream"
-            hidden
-          >
-        </div>
-
-        <div id="dll-file-info" class="dll-info">
-          NO FILE SELECTED
-        </div>
-
-        <div class="dll-progress">
-          <div id="dll-progress-bar"></div>
-        </div>
-
-        <div id="dll-progress-text" class="mono dll-progress-text">0%</div>
-
-        <button class="button primary dll-upload-button"
-                type="button"
-                id="dll-upload-btn">
-          Upload DLL <span>↗</span>
-        </button>
-
-        <div id="dll-status" class="key-message" aria-live="polite">
-          SELECT A DLL TO BEGIN.
-        </div>
-
-        <div class="dll-hash-box">
-          <div class="mono">SHA-256</div>
-          <code id="dll-hash">NOT CALCULATED</code>
-        </div>
-      </div>
-    </div>
-
-    <div class="key-message" id="admin-msg" aria-live="polite"></div>
-
-    <button class="button ghost" type="button" id="lock-btn" style="margin-top:20px">
-      Lock panel
-    </button>
-
-  </div>
+<div id="admin-msg" class="key-message"></div>
+<button class="button ghost" id="lock-btn" type="button">Lock panel</button>
+</div>
 </section>
 </main>
 
 <footer class="footer">
-  <div class="wrap footer-inner">
-    <span>INDEPENDENT PROJECT / 2026</span>
-    <a href="index.html">HOME ↗</a>
-  </div>
+<div class="wrap footer-inner">
+<span>INDEPENDENT PROJECT / 2026</span>
+<a href="index.html">HOME ↗</a>
+</div>
 </footer>
 
 <style>
-.table-wrap {
-  overflow-x:auto;
-  margin:10px 0 16px;
-  border:1px solid #2a2435;
+.table-wrap{overflow-x:auto;margin:10px 0;border:1px solid #2a2435}
+.admin-table{width:100%;border-collapse:collapse;font:12px var(--mono)}
+.admin-table th,.admin-table td{padding:9px;text-align:left;border-bottom:1px solid #2a2435}
+.key-form{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.key-form input{flex:1;min-width:200px;background:#09090d;border:1px solid #494154;color:white;padding:12px}
+.dll-description{color:#aaa;font-size:12px;line-height:1.6;margin:12px 0}
+.dll-drop-zone{
+position:relative;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+min-height:190px;
+padding:25px;
+margin:18px 0;
+border:3px dashed #9060c9;
+border-radius:8px;
+background:#100d18;
+color:#d9c3ff;
+text-align:center;
+cursor:pointer;
+user-select:none;
+transition:.2s;
 }
-
-.admin-table {
-  width:100%;
-  border-collapse:collapse;
-  font:12px var(--mono);
-}
-
-.admin-table th,
-.admin-table td {
-  text-align:left;
-  padding:9px 10px;
-  border-bottom:1px solid #2a2435;
-  white-space:nowrap;
-}
-
-.admin-table th {
-  color:#aaa;
-  font-size:10px;
-  letter-spacing:.06em;
-  background:#0b0a10;
-}
-
-.admin-toolbar {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-}
-
-.key-form {
-  display:flex;
-  gap:8px;
-  margin-top:8px;
-  flex-wrap:wrap;
-}
-
-.key-form input {
-  flex:1;
-  min-width:200px;
-  background:#09090d;
-  border:1px solid #494154;
-  color:#fff;
-  padding:12px;
-  font:12px var(--mono);
-}
-
-.admin-box {
-  margin-top:14px;
-}
-
-.issued-key {
-  font-size:14px;
-  color:#fff;
-  overflow-wrap:anywhere;
-  margin:10px 0 0;
-}
-
-.dll-description {
-  color:#aaa;
-  font-size:12px;
-  margin-top:8px;
-  line-height:1.6;
-}
-
-.dll-drop-zone {
-  border:2px dashed #7652a5;
-  background:#100d18;
-  padding:42px 15px;
-  margin-top:18px;
-  text-align:center;
-  cursor:pointer;
-  transition:background .2s,border-color .2s;
-  color:#c9b5e8;
-  outline:none;
-}
-
+.dll-drop-zone *{pointer-events:none}
 .dll-drop-zone:hover,
-.dll-drop-zone:focus,
-.dll-drop-zone.drag-active {
-  background:#21152f;
-  border-color:#bd91ff;
-  box-shadow:0 0 20px #8b5ac533;
+.dll-drop-zone.drag-active{
+background:#302044;
+border-color:#d2aaff;
+box-shadow:0 0 25px #a77aff55;
+transform:scale(1.005);
 }
-
-.dll-upload-icon {
-  font-size:36px;
-  margin-bottom:10px;
-}
-
-.dll-drop-zone p {
-  font-size:10px;
-  color:#888;
-  margin-top:8px;
-}
-
-.dll-format {
-  display:inline-block;
-  margin-top:14px;
-  font:10px var(--mono);
-  color:#a77aff;
-}
-
-.dll-info {
-  margin:15px 0;
-  color:#aaa;
-  font:11px var(--mono);
-  overflow-wrap:anywhere;
-}
-
-.dll-progress {
-  height:7px;
-  width:100%;
-  background:#24202c;
-  margin-top:16px;
-  overflow:hidden;
-}
-
-#dll-progress-bar {
-  height:100%;
-  width:0%;
-  background:#a77aff;
-  transition:width .15s ease;
-}
-
-.dll-progress-text {
-  color:#aaa;
-  font-size:10px;
-  margin:7px 0 16px;
-}
-
-.dll-upload-button {
-  width:100%;
-}
-
-.dll-hash-box {
-  margin-top:18px;
-  padding:12px;
-  background:#100e16;
-  border:1px solid #30283b;
-}
-
-.dll-hash-box .mono {
-  color:#999;
-  font-size:10px;
-  margin-bottom:8px;
-}
-
-.dll-hash-box code {
-  display:block;
-  color:#c8a9ff;
-  font-size:10px;
-  overflow-wrap:anywhere;
-  line-height:1.6;
-}
+.dll-upload-icon{font-size:42px;margin-bottom:12px}
+.dll-drop-zone p{font-size:11px;color:#aaa;margin:10px}
+.dll-drop-zone span{font:10px var(--mono);color:#a77aff}
+#dll-file-info{font:12px var(--mono);color:#bbb;overflow-wrap:anywhere;margin:14px 0}
+.dll-progress{height:8px;background:#292331;margin-top:15px}
+#dll-progress-bar{height:100%;width:0;background:#b184ff;transition:width .15s}
+#dll-progress-text{font:11px var(--mono);color:#aaa;margin:8px 0 15px}
+#dll-upload-btn{width:100%}
+.dll-hash-box{margin-top:18px;padding:12px;background:#100e16;border:1px solid #30283b}
+.dll-hash-box div{font:10px var(--mono);color:#aaa;margin-bottom:8px}
+.dll-hash-box code{font-size:10px;color:#c8a9ff;overflow-wrap:anywhere}
 </style>
 
 <script src="assets/config.js"></script>
-<script src="assets/admin.js"></script>
-
+<script src="assets/admin.js?v=3"></script>
 </body>
 </html>
