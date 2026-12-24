@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#09090d"><title>Admin — Silverware</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><div class="noise"></div><div class="topline"></div>
+<header class="nav wrap"><a class="brand" href="index.html"><span class="brand-mark">S</span><span>SILVERWARE<span class="brand-dot">.</span></span></a><span class="mono" style="font-size:11px;color:#8f8a9d">ADMIN</span></header>
+<main class="key-page wrap"><section class="key-card" style="max-width:920px">
+<div class="eyebrow"><span class="pulse"></span> ADMIN PANEL</div>
+<h1>MANAGE<br><span class="gradient">EVERYTHING.</span></h1>
+
+<div id="gate">
+  <p>Enter your admin secret. It is kept only in this browser tab and is cleared when you close it.</p>
+  <form id="gate-form" class="auth-form" novalidate>
+    <label class="mono auth-label" for="secret">ADMIN SECRET</label>
+    <input id="secret" type="password" autocomplete="off" required>
+    <button class="button primary" type="submit" style="margin-top:16px">Unlock <span>↗</span></button>
+  </form>
+  <div class="key-message" id="gate-msg" aria-live="polite"></div>
+</div>
+
+<div id="panel" hidden>
+  <div class="auth-tabs" role="tablist">
+    <button type="button" class="auth-tab active" data-tab="accounts">ACCOUNTS</button>
+    <button type="button" class="auth-tab" data-tab="keys">KEYS</button>
+    <button type="button" class="auth-tab" data-tab="actions">ISSUE / REVOKE / RESET</button>
+  </div>
+
+  <div id="tab-accounts">
+    <div class="sponsor-placeholder" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <div><b>ACCOUNTS</b><span class="mono" id="acc-page" style="font-size:11px;color:#8f8a9d"></span></div>
+      <div><button class="button ghost" type="button" id="acc-prev">‹ Prev</button> <button class="button ghost" type="button" id="acc-next">Next ›</button></div>
+    </div>
+    <div class="table-wrap"><table class="admin-table"><thead><tr><th>Username</th><th>Email</th><th>Lifetime</th><th>Created</th></tr></thead><tbody id="acc-body"></tbody></table></div>
+  </div>
+
+  <div id="tab-keys" hidden>
+    <div class="sponsor-placeholder" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <div><b>KEYS</b><span class="mono" id="key-page" style="font-size:11px;color:#8f8a9d"></span></div>
+      <div><button class="button ghost" type="button" id="key-prev">‹ Prev</button> <button class="button ghost" type="button" id="key-next">Next ›</button></div>
+    </div>
+    <div class="table-wrap"><table class="admin-table"><thead><tr><th>Plan</th><th>Status</th><th>Owner</th><th>PC lock</th><th>Expires</th><th>Created</th></tr></thead><tbody id="key-body"></tbody></table></div>
+    <p class="mono" style="font-size:10px;color:#8f8a9d">Full keys are never shown here. To revoke or reset a key, paste it in the ISSUE / REVOKE / RESET tab.</p>
+  </div>
+
+  <div id="tab-actions" hidden>
+    <div class="sponsor-placeholder"><b>ISSUE A 24-HOUR KEY</b>
+      <button class="button primary" type="button" id="issue-24">Create 24-hour key <span>↗</span></button>
+      <p id="issued-key" class="mono" style="font-size:14px;color:#fff;word-break:break-all;margin:10px 0 0"></p></div>
+    <div class="sponsor-placeholder" style="margin-top:14px"><b>GIVE LIFETIME TO A USERNAME</b>
+      <form id="life-form" class="key-form"><input id="life-user" placeholder="username" autocomplete="off"><button class="button ghost" type="submit">Grant lifetime</button></form></div>
+    <div class="sponsor-placeholder" style="margin-top:14px"><b>REVOKE A KEY</b>
+      <form id="revoke-form" class="key-form"><input id="revoke-key" placeholder="SILVERWARE-XXXXXX-..." autocomplete="off" spellcheck="false"><button class="button ghost" type="submit">Revoke</button></form></div>
+    <div class="sponsor-placeholder" style="margin-top:14px"><b>RESET A PC LOCK (KEY OR USERNAME)</b>
+      <form id="unbind-form" class="key-form"><input id="unbind-what" placeholder="key or username" autocomplete="off" spellcheck="false"><button class="button ghost" type="submit">Reset lock</button></form></div>
+  </div>
+
+  <div class="key-message" id="admin-msg" aria-live="polite"></div>
+  <button class="button ghost" type="button" id="lock-btn" style="margin-top:20px">Lock panel</button>
+</div>
+</section></main>
+<footer class="footer"><div class="wrap footer-inner"><span>INDEPENDENT PROJECT / 2026</span><a href="index.html">HOME ↗</a></div></footer>
+<style>
+.table-wrap{overflow-x:auto;margin:10px 0 16px;border:1px solid #2a2435}
+.admin-table{width:100%;border-collapse:collapse;font:12px var(--mono)}
+.admin-table th,.admin-table td{text-align:left;padding:9px 10px;border-bottom:1px solid #2a2435;white-space:nowrap}
+.admin-table th{color:#aaa;font-size:10px;letter-spacing:.06em;background:#0b0a10}
+.key-form{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.key-form input{flex:1;min-width:200px;background:#09090d;border:1px solid #494154;color:#fff;padding:12px;font:12px var(--mono)}
+</style>
+<script src="assets/config.js"></script><script src="assets/admin.js"></script></body></html>
