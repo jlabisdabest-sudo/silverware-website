@@ -1,8 +1,0 @@
-name = "silverware-auth"
-main = "index.js"
-compatibility_date = "2026-12-17"
-
-[[d1_databases]]
-binding = "LICENSES"
-database_name = "silverware-licenses"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
