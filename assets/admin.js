@@ -1,5 +1,6 @@
+
 // SILVERWARE ADMIN PANEL
-// Admin secret stays in memory only. Never saved to localStorage/sessionStorage.
+// Admin secret stays in memory only.
 
 const API = window.SW_API;
 
@@ -7,6 +8,7 @@ let secret = "";
 let accCursor = 0;
 let keyCursor = 0;
 let dllRequest = null;
+let selectedDllFile = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -64,12 +66,16 @@ function lock() {
   }
 
   secret = "";
+  selectedDllFile = null;
 
   $("panel").hidden = true;
   $("gate").hidden = false;
   $("secret").value = "";
+  $("dll-file").value = "";
+  $("dll-file-info").textContent = "NO FILE SELECTED";
 
   resetDllProgress();
+  msg("dll-status", "SELECT A DLL TO BEGIN.");
 }
 
 $("gate-form").addEventListener("submit", async (e) => {
@@ -141,7 +147,6 @@ async function loadAccounts() {
       : `<tr><td colspan="4">No accounts on this page.</td></tr>`;
 
     $("acc-page").textContent = `   page ${accCursor / 50 + 1}`;
-
     $("acc-prev").disabled = accCursor === 0;
     $("acc-next").disabled = d.nextCursor === null;
 
@@ -174,7 +179,6 @@ async function loadKeys() {
       : `<tr><td colspan="6">No keys on this page.</td></tr>`;
 
     $("key-page").textContent = `   page ${keyCursor / 50 + 1}`;
-
     $("key-prev").disabled = keyCursor === 0;
     $("key-next").disabled = d.nextCursor === null;
 
@@ -215,7 +219,6 @@ $("issue-24").onclick = async () => {
     });
 
     $("issued-key").textContent = d.key;
-
     msg("admin-msg", "24-HOUR KEY CREATED. COPY IT NOW.");
 
     loadKeys();
@@ -241,10 +244,7 @@ $("life-form").addEventListener("submit", async (e) => {
   try {
     await call("/admin/create", {
       method: "POST",
-      body: {
-        type: "lifetime",
-        username
-      }
+      body: { type: "lifetime", username }
     });
 
     msg("admin-msg", `LIFETIME GRANTED TO ${username}.`);
@@ -365,46 +365,95 @@ async function calculateSha256(file) {
 }
 
 // --------------------------------------------------
-// DLL FILE SELECTION
+// SELECT DLL
 // --------------------------------------------------
 
-$("dll-file").addEventListener("change", () => {
-  const file = $("dll-file").files[0];
-
-  resetDllProgress();
-
-  if (!file) {
-    $("dll-file-info").textContent = "NO FILE SELECTED";
-    msg("dll-status", "SELECT A DLL TO BEGIN.");
-    return;
-  }
+function selectDll(file) {
+  if (!file) return;
 
   if (!file.name.toLowerCase().endsWith(".dll")) {
+    selectedDllFile = null;
     $("dll-file").value = "";
     $("dll-file-info").textContent = "INVALID FILE";
-    msg("dll-status", "PLEASE SELECT A .DLL FILE.");
-    return;
+    resetDllProgress();
+    return msg("dll-status", "PLEASE SELECT A DLL FILE.");
   }
 
   if (file.size === 0) {
+    selectedDllFile = null;
     $("dll-file").value = "";
     $("dll-file-info").textContent = "EMPTY FILE";
-    msg("dll-status", "THE SELECTED FILE IS EMPTY.");
-    return;
+    resetDllProgress();
+    return msg("dll-status", "THE SELECTED FILE IS EMPTY.");
   }
+
+  selectedDllFile = file;
+
+  resetDllProgress();
 
   $("dll-file-info").textContent =
     `${file.name} — ${formatBytes(file.size)}`;
 
   msg("dll-status", "READY TO UPLOAD.");
+}
+
+$("dll-file").addEventListener("change", () => {
+  selectDll($("dll-file").files[0]);
 });
 
 // --------------------------------------------------
-// UPLOAD DLL TO CLOUDFLARE WORKER
+// DRAG AND DROP
+// --------------------------------------------------
+
+const dropZone = $("dll-drop-zone");
+const fileInput = $("dll-file");
+
+dropZone.addEventListener("click", () => {
+  fileInput.click();
+});
+
+dropZone.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    fileInput.click();
+  }
+});
+
+["dragenter", "dragover"].forEach((eventName) => {
+  dropZone.addEventListener(eventName, (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dropZone.classList.add("drag-active");
+  });
+});
+
+["dragleave", "drop"].forEach((eventName) => {
+  dropZone.addEventListener(eventName, (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dropZone.classList.remove("drag-active");
+  });
+});
+
+dropZone.addEventListener("drop", (e) => {
+  const files = e.dataTransfer.files;
+
+  if (!files || files.length === 0) return;
+
+  if (files.length > 1) {
+    msg("dll-status", "PLEASE DROP ONE DLL AT A TIME.");
+    return;
+  }
+
+  selectDll(files[0]);
+});
+
+// --------------------------------------------------
+// UPLOAD DLL
 // --------------------------------------------------
 
 $("dll-upload-btn").addEventListener("click", async () => {
-  const file = $("dll-file").files[0];
+  const file = selectedDllFile;
 
   if (!secret) {
     return msg("dll-status", "ADMIN SESSION EXPIRED. UNLOCK AGAIN.");
@@ -412,10 +461,6 @@ $("dll-upload-btn").addEventListener("click", async () => {
 
   if (!file) {
     return msg("dll-status", "SELECT A DLL FIRST.");
-  }
-
-  if (!file.name.toLowerCase().endsWith(".dll")) {
-    return msg("dll-status", "PLEASE SELECT A .DLL FILE.");
   }
 
   if (dllRequest) {
@@ -430,8 +475,11 @@ $("dll-upload-btn").addEventListener("click", async () => {
   resetDllProgress();
 
   try {
-    // Calculate SHA-256 locally before upload.
     const hash = await calculateSha256(file);
+
+    if (!secret) {
+      throw new Error("ADMIN SESSION EXPIRED.");
+    }
 
     $("dll-hash").textContent = hash;
 
@@ -439,32 +487,24 @@ $("dll-upload-btn").addEventListener("click", async () => {
 
     button.textContent = "UPLOADING...";
 
-    // Send the raw DLL bytes, not JSON.
-    // The admin secret is sent only in the request header.
     const xhr = new XMLHttpRequest();
-
     dllRequest = xhr;
 
     xhr.open("POST", `${API}/admin/dll`, true);
 
     xhr.setRequestHeader("X-Admin-Secret", secret);
     xhr.setRequestHeader("Content-Type", "application/octet-stream");
-    xhr.setRequestHeader("X-Content-SHA256", hash);
-
-    xhr.upload.addEventListener("progress", (event) => {
-      if (event.lengthComputable) {
-        const percent = (event.loaded / event.total) * 100;
-
-        setDllProgress(percent);
-
-        msg(
-          "dll-status",
-          `UPLOADING ${Math.round(percent)}%`
-        );
-      }
-    });
 
     const result = await new Promise((resolve, reject) => {
+      xhr.upload.addEventListener("progress", (event) => {
+        if (event.lengthComputable) {
+          const percent = (event.loaded / event.total) * 100;
+
+          setDllProgress(percent);
+          msg("dll-status", `UPLOADING ${Math.round(percent)}%`);
+        }
+      });
+
       xhr.onload = () => {
         let data = {};
 
@@ -476,15 +516,13 @@ $("dll-upload-btn").addEventListener("click", async () => {
           resolve(data);
         } else {
           reject(
-            new Error(
-              data.error || `UPLOAD FAILED (${xhr.status})`
-            )
+            new Error(data.error || `UPLOAD FAILED (${xhr.status})`)
           );
         }
       };
 
       xhr.onerror = () => {
-        reject(new Error("NETWORK ERROR DURING UPLOAD."));
+        reject(new Error("NETWORK ERROR. CHECK WORKER CORS SETTINGS."));
       };
 
       xhr.onabort = () => {
@@ -503,14 +541,10 @@ $("dll-upload-btn").addEventListener("click", async () => {
     setDllProgress(100);
 
     msg("dll-status", "DLL UPLOADED SUCCESSFULLY.");
+    msg("admin-msg", "NEW DLL BUILD UPLOADED TO CLOUDFLARE.");
 
     $("dll-file-info").textContent =
       `${file.name} — ${formatBytes(file.size)} — UPLOADED`;
-
-    msg(
-      "admin-msg",
-      "NEW DLL BUILD UPLOADED TO CLOUDFLARE."
-    );
 
   } catch (err) {
     msg("dll-status", err.message);
