@@ -2,6 +2,7 @@ const next = SW.safeNext(new URLSearchParams(location.search).get("next"));
 const $ = (id) => document.getElementById(id);
 let mode = new URLSearchParams(location.search).get("mode") === "register" ? "register" : "login";
 let turnstileWidget = null;
+let turnstileResponse = "";
 
 if (SW.token) {
   SW.call("/api/me", { auth: true }).then(r => {
@@ -29,7 +30,11 @@ function renderMode() {
     const tryRender = () => {
       if (window.turnstile && window.SW_TURNSTILE_SITEKEY) {
         turnstileWidget = window.turnstile.render("#turnstile-box", {
-          sitekey: window.SW_TURNSTILE_SITEKEY, theme: "dark"
+          sitekey: window.SW_TURNSTILE_SITEKEY,
+          theme: "dark",
+          callback: token => { turnstileResponse = token || ""; },
+          "expired-callback": () => { turnstileResponse = ""; },
+          "error-callback": () => { turnstileResponse = ""; }
         });
       } else if (!window.turnstile) setTimeout(tryRender, 300);
     };
@@ -59,12 +64,15 @@ $("auth-form").addEventListener("submit", async event => {
       ? { email: identifier, password, username: $("auth-username").value.trim() }
       : { identifier, password };
     if (mode === "register") {
-      body.turnstileToken = (window.turnstile && turnstileWidget !== null)
-        ? (window.turnstile.getResponse(turnstileWidget) || "")
-        : "";
+      body.turnstileToken = turnstileResponse ||
+        (window.turnstile && turnstileWidget !== null
+          ? (window.turnstile.getResponse(turnstileWidget) || "")
+          : "") ||
+        (window.turnstile ? (window.turnstile.getResponse() || "") : "") ||
+        (document.querySelector('input[name="cf-turnstile-response"]')?.value || "");
 
       if (!body.turnstileToken) {
-        msg.textContent = "COMPLETE THE HUMAN VERIFICATION FIRST.";
+        msg.textContent = "TURNSTILE TOKEN WAS NOT RECEIVED. REFRESH THE PAGE AND COMPLETE THE CHECK AGAIN.";
         button.disabled = false;
         if (window.turnstile && turnstileWidget !== null) {
           window.turnstile.reset(turnstileWidget);
