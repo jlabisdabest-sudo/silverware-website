@@ -59,7 +59,18 @@ $("auth-form").addEventListener("submit", async event => {
       ? { email: identifier, password, username: $("auth-username").value.trim() }
       : { identifier, password };
     if (mode === "register") {
-      body.turnstileToken = document.querySelector('#turnstile-box [name="cf-turnstile-response"]')?.value || "";
+      body.turnstileToken = (window.turnstile && turnstileWidget !== null)
+        ? (window.turnstile.getResponse(turnstileWidget) || "")
+        : "";
+
+      if (!body.turnstileToken) {
+        msg.textContent = "COMPLETE THE HUMAN VERIFICATION FIRST.";
+        button.disabled = false;
+        if (window.turnstile && turnstileWidget !== null) {
+          window.turnstile.reset(turnstileWidget);
+        }
+        return;
+      }
     }
     const result = await SW.call(mode === "register" ? "/api/register" : "/api/login", { method: "POST", body });
     if (mode === "register" && result.ok && result.data.verificationRequired) {
