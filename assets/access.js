@@ -3,7 +3,7 @@ const buy = document.getElementById("lifetime-buy");
 const message = document.getElementById("lifetime-message");
 const registerLink = document.getElementById("lifetime-register");
 
-// Lifetime is login-only: logged-out visitors are sent to the login page; logged-in visitors can buy.
+// Lifetime is login-only: logged-out visitors are sent to the clean login route.
 async function setup() {
   if (!SW.token) return;
   try {
@@ -11,7 +11,7 @@ async function setup() {
     if (!me.ok) { SW.clearToken(); return; }
     registerLink.hidden = true;
     if (me.data.hasLifetime) {
-      buy.textContent = "You have lifetime · View account ↗"; buy.href = "account.html"; return;
+      buy.textContent = "You have lifetime · View account ↗"; buy.href = "/account/"; return;
     }
     buy.textContent = "Buy lifetime access · £10 ↗"; buy.href = "#";
     buy.addEventListener("click", async (event) => {
