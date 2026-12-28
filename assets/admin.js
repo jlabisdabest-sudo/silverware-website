@@ -156,7 +156,6 @@ async function createLifetimeKey() {
     return;
   }
 
-  if(!username && !email && !confirm("Create an unassigned lifetime key with no username or email?")) return;
 
   button.disabled=true;
   button.textContent="CREATING KEY...";
@@ -192,7 +191,6 @@ $("life-form").addEventListener("submit",e=>{
   e.preventDefault();
   createLifetimeKey();
 });
-$("life-create-btn").addEventListener("click",createLifetimeKey);
 
 $("revoke-form").addEventListener("submit",async e=>{
   e.preventDefault();
