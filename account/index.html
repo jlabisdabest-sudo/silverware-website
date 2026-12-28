@@ -1,28 +1,106 @@
 <!doctype html>
-<html lang="en"><head>
-<base href="/"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#09090d"><meta name="referrer" content="no-referrer"><title>Account — Silverware</title><link rel="stylesheet" href="/assets/style.css">
-<link rel="stylesheet" href="/assets/premium.css"></head>
-<body><div class="noise"></div><div class="topline"></div>
-<header class="nav wrap"><a class="brand" href="/"><img class="brand-logo" src="/assets/silverware-logo.jpg" alt="Silverware"></a><nav class="nav-links"><a href="/access/">Access</a><a href="/account/">Account</a></nav></header>
-<main class="key-page wrap"><section class="key-card">
-<div class="eyebrow"><span class="pulse"></span> LIFETIME / YOUR ACCOUNT</div>
-<h1>YOUR<br><span class="gradient">ACCOUNT.</span></h1>
-<p id="account-loading" class="mono" style="font-size:11px">LOADING…</p>
-<div id="account-body" hidden>
-<div class="sponsor-placeholder" style="margin-top:6px"><b>USERNAME (USE THIS IN THE LAUNCHER)</b><strong class="mono" id="acc-username" style="font-size:18px;color:#fff;word-break:break-all"></strong><b style="margin-top:10px">EMAIL</b><strong class="mono" id="acc-email" style="font-size:13px;color:#fff;word-break:break-all"></strong></div>
+<html lang="en">
+<head>
+<base href="/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090d">
+<meta name="referrer" content="no-referrer">
+<title>Dashboard — Silverware</title>
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/premium.css">
+<style>
+.account-shell{max-width:1040px;margin:0 auto}
+.account-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:28px}
+.account-head h1{font-size:clamp(42px,7vw,68px);line-height:.92;letter-spacing:-.075em;margin:18px 0 0}
+.account-actions{display:flex;gap:9px;flex-wrap:wrap}
+.account-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+.account-panel{border:1px solid #393047;background:linear-gradient(145deg,#17141f,#0d0c12);padding:25px;min-width:0}
+.account-panel h2{font-size:17px;margin:0 0 18px;letter-spacing:-.03em}
+.account-kicker{font:9px var(--mono);letter-spacing:.14em;color:#a991d3;margin-bottom:10px}
+.account-identity{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.account-field{padding:13px;background:#09090d;border:1px solid #2c2736;min-width:0}
+.account-field span{display:block;color:#898394;font:9px var(--mono);letter-spacing:.12em;margin-bottom:8px}
+.account-field strong{display:block;color:#eee;font:12px var(--mono);overflow-wrap:anywhere}
+.account-plan{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:17px;border:1px solid #51416d;background:#9a72ff0d}
+.account-plan strong{font-size:20px}
+.account-pill{font:9px var(--mono);letter-spacing:.1em;padding:7px 9px;border:1px solid #7157a0;color:#cbb5f5;white-space:nowrap}
+.account-links{display:grid;gap:9px}
+.account-links a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;border:1px solid #342d40;background:#0d0b12;color:#ded9e8;text-decoration:none;font:10px var(--mono);letter-spacing:.04em}
+.account-links a:hover{border-color:#8c67ce}
+.account-links a span{color:#9f83d0}
+.account-note{font-size:11px;color:#9690a0;line-height:1.7}
+.account-key{font:12px var(--mono);overflow-wrap:anywhere;color:#fff;padding:13px;background:#09090d;border:1px solid #393047;margin:12px 0}
+.account-message{min-height:20px;margin-top:14px;color:#c4a9ff;font:10px var(--mono);line-height:1.6}
+.account-wide{grid-column:1/-1}
+.account-release{display:flex;justify-content:space-between;gap:20px;align-items:center}
+.account-release p{color:#9993a4;font-size:12px;line-height:1.6;margin:7px 0 0}
+.account-loading{font:11px var(--mono);color:#bba3ec}
+@media(max-width:760px){.account-grid{grid-template-columns:1fr}.account-head{align-items:flex-start;flex-direction:column}.account-wide{grid-column:auto}.account-identity{grid-template-columns:1fr}.account-release{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="noise"></div><div class="topline"></div>
+<header class="nav wrap">
+<a class="brand" href="/"><img class="brand-logo" src="/assets/silverware-logo.jpg" alt="Silverware"></a>
+<nav class="nav-links"><a href="/">Home</a><a href="/access/">Access</a><a href="/account/" aria-current="page">Dashboard</a></nav>
+</header>
+<main class="key-page wrap">
+<section class="account-shell">
+<div id="account-loading" class="account-loading">CONNECTING TO YOUR SILVERWARE ACCOUNT…</div>
+<div id="account-dashboard" hidden>
+<div class="account-head">
+<div><div class="eyebrow"><span class="pulse"></span> SILVERWARE / ACCOUNT CENTRE</div><h1>WELCOME BACK<span class="gradient">.</span></h1><p class="account-note">Your account, access and launcher links in one place.</p></div>
+<div class="account-actions"><button class="button ghost" type="button" id="refresh-account">↻ REFRESH</button><button class="button ghost" type="button" id="logout-btn">SIGN OUT</button></div>
+</div>
+<div class="account-grid">
+<section class="account-panel">
+<div class="account-kicker">01 / ACCOUNT PROFILE</div><h2>Your details</h2>
+<div class="account-identity">
+<div class="account-field"><span>USERNAME</span><strong id="acc-username">—</strong></div>
+<div class="account-field"><span>EMAIL ADDRESS</span><strong id="acc-email">—</strong></div>
+</div>
+<p class="account-note" style="margin:15px 0 0">Use your Silverware username and password in the launcher's LIFETIME sign-in screen.</p>
+</section>
+<section class="account-panel">
+<div class="account-kicker">02 / YOUR ACCESS</div><h2>Licence overview</h2>
+<div class="account-plan"><div><div class="account-kicker">CURRENT PLAN</div><strong id="acc-plan">Checking…</strong></div><span class="account-pill" id="acc-status">—</span></div>
 <div id="has-lifetime" hidden>
-<div class="sponsor-placeholder" style="margin-top:14px"><b>LIFETIME ACCESS · ACTIVE</b><strong class="mono" id="acc-key" style="font-size:15px;color:#fff;word-break:break-word"></strong><button class="button ghost" type="button" id="copy-key" style="margin-top:10px">Copy key</button></div>
-<p>To use Silverware, open the launcher, choose the <b>LIFETIME</b> screen and sign in with your username and password. The key above is a backup reference only.</p>
+<p class="account-note">Lifetime access is active on this account. Your launcher sign-in uses your account credentials.</p>
+<div class="account-key" id="acc-key" hidden></div>
+<button class="button ghost" type="button" id="copy-key" hidden>Copy backup key</button>
 </div>
 <div id="no-lifetime" hidden>
-<p>This account doesn't have lifetime access yet.</p>
-<button class="button primary" type="button" id="buy-btn">Buy lifetime access · £10 <span>↗</span></button>
-<p style="margin-top:26px">Already bought a lifetime key before accounts existed? Link it to this account:</p>
-<form class="key-form" id="redeem-form" style="margin-top:8px"><input id="redeem-key" autocomplete="off" spellcheck="false" placeholder="SILVERWARE-XXXXXX-XXXXXX-XXXXXX-XXXXXX" aria-label="Lifetime key"><button class="button ghost" type="submit">Link key</button></form>
+<p class="account-note">No lifetime licence is currently attached to this account.</p>
+<button class="button primary" type="button" id="buy-btn">GET LIFETIME ACCESS · £10 ↗</button>
+<p class="account-note" style="margin-top:15px">Have an older lifetime key? Link it below.</p>
+<form class="key-form" id="redeem-form"><input id="redeem-key" autocomplete="off" spellcheck="false" placeholder="SILVERWARE-XXXXXX-XXXXXX" aria-label="Lifetime key"><button class="button ghost" type="submit">LINK KEY</button></form>
 </div>
-<div class="key-message" id="acc-message" aria-live="polite"></div>
-<button class="button ghost" type="button" id="logout-btn" style="margin-top:24px">Sign out</button>
+</section>
+<section class="account-panel">
+<div class="account-kicker">03 / QUICK LINKS</div><h2>Silverware resources</h2>
+<div class="account-links">
+<a href="/access/"><b>ACCESS OPTIONS</b><span>↗</span></a>
+<a href="https://github.com/jlabisdabest-sudo/silverware-launcher/releases" target="_blank" rel="noopener noreferrer"><b>RELEASES &amp; CHANGELOG</b><span>↗</span></a>
+<a href="https://github.com/jlabisdabest-sudo/silverware-website" target="_blank" rel="noopener noreferrer"><b>PROJECT WEBSITE REPOSITORY</b><span>↗</span></a>
 </div>
-</section></main>
+</section>
+<section class="account-panel">
+<div class="account-kicker">04 / DEVICE &amp; SECURITY</div><h2>Account security</h2>
+<p class="account-note">Your sign-in session is stored in this browser. Always sign out on shared devices and keep your password private.</p>
+<p class="account-note">Device binding is handled by the Silverware launcher and authentication service. This dashboard does not display or change your PC lock.</p>
+</section>
+<section class="account-panel account-wide">
+<div class="account-release">
+<div><div class="account-kicker">05 / DESKTOP APPLICATION</div><h2 style="margin-bottom:0">Keep Silverware up to date</h2><p id="release-info">Checking the latest published launcher release…</p></div>
+<div class="account-actions"><a class="button primary" id="launcher-download" href="https://github.com/jlabisdabest-sudo/silverware-launcher/releases" target="_blank" rel="noopener noreferrer">VIEW RELEASES ↗</a></div>
+</div>
+</section>
+</div>
+<div class="account-message" id="acc-message" aria-live="polite"></div>
+</div>
+</section>
+</main>
 <footer class="footer"><div class="wrap footer-inner"><a class="brand" href="/"><img class="brand-logo" src="/assets/silverware-logo.jpg" alt="Silverware"></a><span>INDEPENDENT PROJECT / 2026</span><a href="/">HOME ↗</a></div></footer>
-<script src="/assets/config.js"></script><script src="/assets/auth.js"></script><script src="/assets/account.js"></script></body></html>
+<script src="/assets/config.js"></script><script src="/assets/auth.js"></script><script src="/assets/account.js"></script>
+</body></html>
