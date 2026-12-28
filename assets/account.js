@@ -1,145 +1,161 @@
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 const msg = $("acc-message");
+const LAUNCHER_REPO = "jlabisdabest-sudo/silverware-launcher";
 
 function showMessage(value) {
   if (msg) msg.textContent = String(value || "");
 }
-
 function responseError(data, status) {
   if (data && typeof data === "object") {
-    const candidates = [
-      data.error,
-      data.message,
-      data.detail,
-      data.description,
-      data.error_description,
-      data.stripe_error && data.stripe_error.message
-    ];
-    for (const value of candidates) {
+    for (const value of [data.error,data.message,data.detail,data.description,data.error_description,data.stripe_error?.message]) {
       if (typeof value === "string" && value.trim()) return value.trim();
-      if (value && typeof value === "object" && typeof value.message === "string") {
-        return value.message.trim();
-      }
+      if (value && typeof value === "object" && typeof value.message === "string") return value.message.trim();
     }
   }
-  return status ? `Checkout request failed (HTTP ${status}).` : "The checkout server returned an unreadable response.";
+  return status ? `Request failed (HTTP ${status}).` : "The server returned an unreadable response.";
 }
 
-if (new URLSearchParams(location.search).get("cancelled")) {
-  showMessage("CHECKOUT CANCELLED — YOU HAVE NOT BEEN CHARGED.");
-}
-
-async function load() {
+async function loadAccount() {
   if (!SW.token) {
     location.replace("/login/?next=account/");
     return;
   }
-
-  let res;
+  $("account-loading").textContent = "CONNECTING TO YOUR SILVERWARE ACCOUNT…";
+  $("account-loading").hidden = false;
+  $("account-dashboard").hidden = true;
   try {
-    res = await SW.call("/api/me", { auth: true });
-  } catch (_) {
-    $("account-loading").textContent = "COULD NOT REACH THE SERVER.";
-    return;
-  }
+    const res = await SW.call("/api/me", {auth:true});
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) {
+        SW.clearToken();
+        location.replace("/login/?next=account/");
+        return;
+      }
+      throw new Error(responseError(res.data,res.status));
+    }
+    const user = res.data || {};
+    $("acc-username").textContent = user.username || "Not set";
+    $("acc-email").textContent = user.email || "Not provided";
+    const lifetime = user.hasLifetime === true;
+    $("acc-plan").textContent = lifetime ? "Lifetime" : "No lifetime licence";
+    $("acc-status").textContent = lifetime ? "ACTIVE" : "NO LICENCE";
+    $("acc-status").style.borderColor = lifetime ? "#7357a0" : "#514a5b";
+    $("has-lifetime").hidden = !lifetime;
+    $("no-lifetime").hidden = lifetime;
 
-  if (!res.ok) {
-    SW.clearToken();
-    location.replace("/login/?next=account/");
-    return;
-  }
-
-  $("account-loading").hidden = true;
-  $("account-body").hidden = false;
-  $("acc-email").textContent = res.data.email || "";
-  $("acc-username").textContent = res.data.username || "";
-  $("has-lifetime").hidden = !res.data.hasLifetime;
-  $("no-lifetime").hidden = !!res.data.hasLifetime;
-
-  if (res.data.hasLifetime) {
-    $("acc-key").textContent = res.data.key || "Key available by email";
+    const key = typeof user.key === "string" ? user.key.trim() : "";
+    $("acc-key").hidden = !lifetime || !key;
+    $("copy-key").hidden = !lifetime || !key;
+    $("acc-key").textContent = key;
+    $("account-loading").hidden = true;
+    $("account-dashboard").hidden = false;
+    showMessage("");
+  } catch (error) {
+    $("account-loading").textContent = "COULD NOT LOAD ACCOUNT: " + (error.message || "UNKNOWN ERROR");
   }
 }
 
-$("logout-btn").onclick = async () => {
+async function loadLatestLauncher() {
+  const info = $("release-info");
+  const button = $("launcher-download");
+  try {
+    const response = await fetch(`https://api.github.com/repos/${LAUNCHER_REPO}/releases/latest`, {
+      headers: {"Accept":"application/vnd.github+json"}
+    });
+    if (!response.ok) throw new Error(response.status === 404 ? "No launcher release has been published yet." : "Release feed unavailable.");
+    const release = await response.json();
+    const installer = (Array.isArray(release.assets) ? release.assets : []).find(asset =>
+      typeof asset.name === "string" && asset.name.toLowerCase().endsWith(".exe") &&
+      typeof asset.browser_download_url === "string" && asset.browser_download_url.startsWith("https://github.com/")
+    );
+    const version = release.tag_name || release.name || "Latest release";
+    const date = release.published_at ? new Date(release.published_at).toLocaleDateString() : "date unavailable";
+    info.textContent = installer
+      ? `${version} · Published ${date} · ${installer.name}`
+      : `${version} · Published ${date} · No Windows installer attached yet.`;
+    if (installer) {
+      button.href = installer.browser_download_url;
+      button.textContent = "DOWNLOAD LAUNCHER ↗";
+    } else {
+      button.href = `https://github.com/${LAUNCHER_REPO}/releases`;
+      button.textContent = "VIEW RELEASES ↗";
+    }
+  } catch (error) {
+    info.textContent = error.message || "Could not check the latest launcher.";
+    button.href = `https://github.com/${LAUNCHER_REPO}/releases`;
+    button.textContent = "VIEW RELEASES ↗";
+  }
+}
+
+$("refresh-account").addEventListener("click", async () => {
+  const button = $("refresh-account");
+  button.disabled = true;
+  button.textContent = "REFRESHING…";
+  await loadAccount();
+  await loadLatestLauncher();
+  button.disabled = false;
+  button.textContent = "↻ REFRESH";
+  showMessage("ACCOUNT INFORMATION REFRESHED.");
+});
+
+$("logout-btn").addEventListener("click", async () => {
+  const button = $("logout-btn");
+  button.disabled = true;
+  button.textContent = "SIGNING OUT…";
   await SW.logout();
   location.href = "/login/";
-};
+});
 
-$("copy-key").onclick = async () => {
+$("copy-key").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText($("acc-key").textContent);
-    showMessage("KEY COPIED.");
+    showMessage("BACKUP KEY COPIED.");
   } catch (_) {
-    showMessage("COULD NOT COPY THE KEY — COPY IT MANUALLY.");
-  }
-};
-
-$("buy-btn").onclick = async () => {
-  const button = $("buy-btn");
-  showMessage("OPENING SECURE CHECKOUT…");
-  button.disabled = true;
-
-  try {
-    if (!SW.token) {
-      location.href = "/login/?next=account/";
-      return;
-    }
-
-    if (!SW.api || typeof SW.api !== "string") {
-      throw new Error("The website API address is not configured. Check assets/config.js.");
-    }
-
-    const res = await SW.call("/api/checkout", {
-      method: "POST",
-      auth: true,
-      body: {}
-    });
-
-    if (!res || !res.ok) {
-      throw new Error(responseError(res && res.data, res && res.status));
-    }
-
-    const checkoutUrl = res.data && (
-      res.data.url ||
-      res.data.checkout_url ||
-      res.data.checkoutUrl
-    );
-
-    if (typeof checkoutUrl !== "string" ||
-        !/^https:\/\/checkout\.stripe\.com\//i.test(checkoutUrl)) {
-      throw new Error(
-        "The server responded but did not return a valid Stripe Checkout URL. " +
-        "Check the Cloudflare Worker /api/checkout response."
-      );
-    }
-
-    // Navigate the browser to Stripe's hosted Checkout page.
-    window.location.assign(checkoutUrl);
-  } catch (error) {
-    showMessage("CHECKOUT ERROR: " + (error && error.message ? error.message : "Unknown error"));
-    button.disabled = false;
-  }
-};
-
-$("redeem-form").addEventListener("submit", async event => {
-  event.preventDefault();
-  showMessage("LINKING KEY…");
-
-  try {
-    const res = await SW.call("/api/redeem", {
-      method: "POST",
-      auth: true,
-      body: { key: $("redeem-key").value.trim() }
-    });
-
-    if (!res.ok) throw new Error(responseError(res.data, res.status));
-
-    await load();
-    showMessage("KEY LINKED. LIFETIME ACCESS IS NOW ON YOUR ACCOUNT.");
-  } catch (error) {
-    showMessage(error && error.message ? error.message : "COULD NOT LINK KEY.");
+    showMessage("COPY BLOCKED — SELECT AND COPY THE KEY MANUALLY.");
   }
 });
 
-load();
+$("buy-btn").addEventListener("click", async () => {
+  const button = $("buy-btn");
+  button.disabled = true;
+  showMessage("OPENING SECURE STRIPE CHECKOUT…");
+  try {
+    if (!SW.token) { location.href = "/login/?next=account/"; return; }
+    const res = await SW.call("/api/checkout", {method:"POST",auth:true,body:{}});
+    if (!res.ok) throw new Error(responseError(res.data,res.status));
+    const url = res.data && (res.data.url || res.data.checkout_url || res.data.checkoutUrl);
+    if (typeof url !== "string" || !/^https:\/\/checkout\.stripe\.com\//i.test(url)) {
+      throw new Error("The server did not return a valid Stripe Checkout URL.");
+    }
+    location.assign(url);
+  } catch (error) {
+    showMessage("CHECKOUT ERROR: " + (error.message || "UNKNOWN ERROR"));
+    button.disabled = false;
+  }
+});
+
+$("redeem-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = event.submitter;
+  const key = $("redeem-key").value.trim();
+  if (!key) { showMessage("ENTER YOUR LIFETIME KEY FIRST."); return; }
+  if (button) button.disabled = true;
+  showMessage("LINKING LIFETIME KEY TO YOUR ACCOUNT…");
+  try {
+    const res = await SW.call("/api/redeem", {method:"POST",auth:true,body:{key}});
+    if (!res.ok) throw new Error(responseError(res.data,res.status));
+    $("redeem-key").value = "";
+    await loadAccount();
+    showMessage("KEY LINKED. LIFETIME ACCESS IS NOW ON YOUR ACCOUNT.");
+  } catch (error) {
+    showMessage("COULD NOT LINK KEY: " + (error.message || "UNKNOWN ERROR"));
+  } finally {
+    if (button) button.disabled = false;
+  }
+});
+
+if (new URLSearchParams(location.search).get("cancelled")) {
+  showMessage("CHECKOUT CANCELLED — YOU HAVE NOT BEEN CHARGED.");
+}
+loadAccount();
+loadLatestLauncher();
