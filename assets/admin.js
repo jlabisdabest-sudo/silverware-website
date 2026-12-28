@@ -10,6 +10,21 @@ let selectedDllFile = null;
 
 const $ = id => document.getElementById(id);
 
+/* Early, explicit click wiring for lifetime-key creation. */
+document.addEventListener("DOMContentLoaded", () => {
+  const b = document.getElementById("life-create-btn");
+  const form = document.getElementById("life-form");
+  if (b) b.addEventListener("click", e => {
+    e.preventDefault();
+    if (typeof createLifetimeKey === "function") createLifetimeKey();
+    else document.getElementById("lifetime-key-output").textContent = "ADMIN SCRIPT ERROR: handler unavailable.";
+  });
+  if (form) form.addEventListener("submit", e => {
+    e.preventDefault();
+    if (typeof createLifetimeKey === "function") createLifetimeKey();
+  });
+});
+
 const msg = (id, text) => {
   $(id).textContent = String(text || "").toUpperCase();
 };
@@ -187,11 +202,6 @@ async function createLifetimeKey() {
 }
 
 window.createLifetimeKey=createLifetimeKey;
-$("life-form").addEventListener("submit",e=>{
-  e.preventDefault();
-  createLifetimeKey();
-});
-
 $("revoke-form").addEventListener("submit",async e=>{
   e.preventDefault();
   const key=$("revoke-key").value.trim();
