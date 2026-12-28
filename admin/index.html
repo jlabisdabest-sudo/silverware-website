@@ -56,7 +56,7 @@
 </div>
 <div class="table-wrap">
 <table class="admin-table">
-<thead><tr><th>Username</th><th>Email</th><th>Lifetime</th><th>Created</th></tr></thead>
+<thead><tr><th>Username</th><th>Email</th><th>Lifetime</th><th>Created</th><th>Account</th></tr></thead>
 <tbody id="acc-body"></tbody>
 </table>
 </div>
@@ -86,9 +86,12 @@
 <div class="sponsor-placeholder">
 <b>GIVE LIFETIME</b>
 <form id="life-form" class="key-form">
-<input id="life-user" placeholder="username">
-<button class="button ghost">Grant lifetime</button>
+<input id="life-user" placeholder="username (optional)" autocomplete="off">
+<input id="life-email" type="email" placeholder="email (optional)" autocomplete="off">
+<button class="button ghost">Create lifetime key</button>
 </form>
+<p id="lifetime-key-output" class="mono" style="font-size:11px;overflow-wrap:anywhere;color:#c8a9ff"></p>
+<p class="dll-description">Leave both fields empty to create an unassigned lifetime key. Add an email or username to associate it with an account.</p>
 </div>
 <div class="sponsor-placeholder">
 <b>REVOKE KEY</b>
