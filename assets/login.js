@@ -136,7 +136,7 @@ $("verification-form").addEventListener("submit", async event => {
   event.preventDefault();
   const code = $("verification-code").value.trim();
   const msg = $("auth-message"), button = $("verify-code-submit");
-  if (!/^\\d{6}$/.test(code)) { msg.textContent = "ENTER THE 6-DIGIT CODE FROM YOUR EMAIL."; return; }
+  if (!/^\d{6}$/.test(code)) { msg.textContent = "ENTER THE 6-DIGIT CODE FROM YOUR EMAIL."; return; }
   button.disabled = true;
   msg.textContent = "VERIFYING EMAIL…";
   try {
