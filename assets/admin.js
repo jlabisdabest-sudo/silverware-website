@@ -88,13 +88,32 @@ async function loadAccounts() {
   try {
     const d=await call(`/admin/accounts?limit=50&cursor=${accCursor}`);
     $("acc-body").innerHTML=d.accounts.length
-      ? d.accounts.map(a=>`<tr><td>${esc(a.username)}</td><td>${esc(a.email)}</td><td>${a.has_lifetime?"YES":"no"}</td><td>${fmt(a.created_at)}</td></tr>`).join("")
-      : `<tr><td colspan="4">No accounts.</td></tr>`;
+      ? d.accounts.map(a=>`<tr><td>${esc(a.username)}</td><td>${esc(a.email)}</td><td>${a.has_lifetime?"YES":"no"}</td><td>${fmt(a.created_at)}</td><td><button class="button ghost" type="button" data-delete-account="${esc(a.account_id)}" style="padding:6px 9px">Delete</button></td></tr>`).join("")
+      : `<tr><td colspan="5">No accounts.</td></tr>`;
     $("acc-page").textContent=`Page ${accCursor/50+1}`;
     $("acc-prev").disabled=accCursor===0;
     $("acc-next").disabled=d.nextCursor===null;
   } catch(e) { msg("admin-msg",e.message); }
 }
+
+// ACCOUNT DELETION
+
+$("acc-body").addEventListener("click",async e=>{
+  const button=e.target.closest("[data-delete-account]");
+  if(!button)return;
+  const accountId=button.dataset.deleteAccount;
+  if(!accountId)return;
+  if(!confirm("Permanently delete this account? Its active licences will be revoked and login sessions removed. Historical payment/order records will be retained."))return;
+  button.disabled=true;
+  try {
+    await call("/admin/delete-account",{method:"POST",body:{accountId}});
+    msg("admin-msg","ACCOUNT DELETED. LICENCES REVOKED; ORDER HISTORY PRESERVED.");
+    loadAccounts();loadKeys();
+  } catch(error) {
+    button.disabled=false;
+    msg("admin-msg",error.message);
+  }
+});
 
 // KEYS
 
@@ -129,11 +148,19 @@ $("issue-24").onclick=async()=>{
 $("life-form").addEventListener("submit",async e=>{
   e.preventDefault();
   const username=$("life-user").value.trim();
-  if(!username)return msg("admin-msg","ENTER A USERNAME.");
+  const email=$("life-email").value.trim();
+  if(email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email))
+    return msg("admin-msg","ENTER A VALID EMAIL ADDRESS.");
+  if(!username && !email && !confirm("Create an unassigned lifetime key with no username or email?")) return;
   try {
-    await call("/admin/create",{method:"POST",body:{type:"lifetime",username}});
-    msg("admin-msg","LIFETIME GRANTED.");
+    const body={plan:"lifetime"};
+    if(username) body.username=username;
+    if(email) body.email=email;
+    const d=await call("/admin/issue",{method:"POST",body});
+    $("lifetime-key-output").textContent=d.key || "KEY CREATED — CHECK THE KEYS TAB.";
+    msg("admin-msg",username||email?"LIFETIME KEY CREATED.":"UNASSIGNED LIFETIME KEY CREATED.");
     $("life-user").value="";
+    $("life-email").value="";
     loadKeys();loadAccounts();
   } catch(e) {msg("admin-msg",e.message);}
 });
