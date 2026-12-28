@@ -69,3 +69,38 @@ async function loadRelease() {
 }
 
 loadRelease();
+
+
+// ACCOUNT-AWARE NAVIGATION
+async function updateAccountNavigation() {
+  const loginLink = document.querySelector('.sw-nav .nav-links a[href="/login/"]');
+  if (!loginLink) return;
+
+  let token = null;
+  try { token = localStorage.getItem("sw_token"); } catch (_) {}
+  if (!token) return;
+
+  try {
+    const api = window.SW_API;
+    if (!api) return;
+    const response = await fetch(api + "/api/me", {
+      method: "GET",
+      headers: { "Authorization": "Bearer " + token, "Accept": "application/json" }
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.username) {
+      if (response.status === 401 || response.status === 403) {
+        try { localStorage.removeItem("sw_token"); } catch (_) {}
+      }
+      return;
+    }
+
+    loginLink.href = "/account/";
+    loginLink.textContent = data.username;
+    loginLink.setAttribute("aria-label", "Signed in as " + data.username + ". Open account");
+    loginLink.classList.add("sw-account-signed-in");
+  } catch (_) {
+    // Keep the normal Login link if the account service is temporarily unavailable.
+  }
+}
+updateAccountNavigation();
