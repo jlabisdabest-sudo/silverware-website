@@ -168,9 +168,9 @@
   addCopyButton("issued-key", "sw-copy-issued", "COPY 24-HOUR KEY");
   addCopyButton("lifetime-key-output", "sw-copy-lifetime", "COPY LIFETIME KEY");
 
-  // Keep the dashboard as the first landing tab after unlocking.
-  const originalGate = $("gate-form");
-  originalGate?.addEventListener("submit", () => {
-    setTimeout(() => activate("dashboard"), 250);
+  // Switch to the overview only after the login gate has actually unlocked.
+  const panelObserver = new MutationObserver(() => {
+    if (!panel.hidden) activate("dashboard");
   });
+  panelObserver.observe(panel, {attributes:true, attributeFilter:["hidden"]});
 })();
