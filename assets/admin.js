@@ -10,9 +10,6 @@ let selectedDllFile = null;
 
 const $ = id => document.getElementById(id);
 
-// Expose the lifetime-key action immediately; the button calls it directly.
-window.createLifetimeKey = createLifetimeKey;
-
 const msg = (id, text) => {
   $(id).textContent = String(text || "").toUpperCase();
 };
@@ -148,30 +145,43 @@ $("issue-24").onclick=async()=>{
   } catch(e) {msg("admin-msg",e.message);}
 };
 
-async function createLifetimeKey() {
+let lifetimeRequestPending = false;
+
+async function createLifetimeKey(event) {
+  if(event && typeof event.preventDefault === "function") event.preventDefault();
+  if(lifetimeRequestPending) return;
+
   const username=$("life-user").value.trim();
   const email=$("life-email").value.trim();
   const output=$("lifetime-key-output");
   const button=$("life-create-btn");
 
-  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+  if(!secret) {
+    output.textContent="UNLOCK THE ADMIN PANEL FIRST.";
+    msg("admin-msg","ADMIN SESSION LOCKED.");
+    return;
+  }
+
+  if(email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) {
+    output.textContent="ENTER A VALID EMAIL ADDRESS.";
     msg("admin-msg","ENTER A VALID EMAIL ADDRESS.");
     return;
   }
 
-
+  lifetimeRequestPending=true;
   button.disabled=true;
   button.textContent="CREATING KEY...";
   output.textContent="CONTACTING SILVERWARE SERVER...";
+  msg("admin-msg","REQUESTING LIFETIME ACCESS...");
 
   try {
-    const body={plan:"lifetime"};
+    // Match the documented /admin/create endpoint used by the 24-hour key action.
+    const body={type:"lifetime"};
     if(username) body.username=username;
     if(email) body.email=email;
 
-    const d=await call("/admin/issue",{method:"POST",body});
-
-    if(!d.key) throw new Error(d.error || "The server did not return a key.");
+    const d=await call("/admin/create",{method:"POST",body});
+    if(!d || !d.key) throw new Error((d && d.error) || "The server did not return a key.");
 
     output.textContent=d.key;
     msg("admin-msg",username||email?"LIFETIME KEY CREATED.":"UNASSIGNED LIFETIME KEY CREATED.");
@@ -181,13 +191,19 @@ async function createLifetimeKey() {
     loadAccounts();
   } catch(error) {
     console.error("Lifetime key creation failed:",error);
-    output.textContent="FAILED: "+error.message;
-    msg("admin-msg",error.message);
+    output.textContent="FAILED: "+(error && error.message ? error.message : String(error));
+    msg("admin-msg",error && error.message ? error.message : "LIFETIME KEY REQUEST FAILED.");
   } finally {
+    lifetimeRequestPending=false;
     button.disabled=false;
     button.textContent="CREATE LIFETIME KEY";
   }
 }
+
+// Bind mouse click and Enter-key submission through this external script.
+$("life-create-btn").addEventListener("click",createLifetimeKey);
+$("life-form").addEventListener("submit",createLifetimeKey);
+window.createLifetimeKey=createLifetimeKey;
 
 $("revoke-form").addEventListener("submit",async e=>{
   e.preventDefault();
