@@ -18,21 +18,65 @@
 .sw-community-section{padding:85px 0 95px;border-top:1px solid #302a3b;background:linear-gradient(120deg,#171222,#0c0b11)}.sw-community-card{padding:30px;border:1px solid #453654;border-radius:9px;background:#100e16}.sw-community-card h3{margin:13px 0 9px;font-size:24px}.sw-community-card p{margin:0;color:#aaa3b4;font-size:13px;line-height:1.75}.sw-community-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
 @media(max-width:900px){.sw-home .sw-hero-grid{grid-template-columns:1fr;gap:20px;padding-top:65px}.sw-products-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:650px){.sw-home .sw-wrap{width:calc(100% - 34px)}.sw-home .menu-toggle{display:block;background:#171321;border:1px solid #41364f;border-radius:5px;color:#eee;padding:8px 12px}.sw-home .nav-links{display:none;position:absolute;top:69px;left:0;right:0;padding:17px;background:#100e16;border:1px solid #342b42;border-radius:0 0 8px 8px;flex-direction:column;align-items:stretch;gap:7px}.sw-home .nav-links.open{display:flex}.sw-home .nav-links a{padding:12px}.sw-home .sw-window{transform:none}.sw-proof-grid,.sw-products-grid,.sw-faq-list{grid-template-columns:1fr}.sw-proof-grid{gap:17px}.sw-proof-item{border:0;border-bottom:1px solid #302a3b;padding-bottom:15px}.sw-proof-item:last-child{border:0}.sw-home .sw-release-card{grid-template-columns:1fr;padding:23px}.sw-home .sw-release-right{min-width:0;width:100%}.sw-home .sw-account-grid{grid-template-columns:1fr;gap:35px}.sw-home .sw-section-heading{display:block}.sw-home .sw-section-heading>p{margin-top:18px}.sw-home .sw-footer-inner{align-items:flex-start;flex-direction:column}}
+
+/* Storefront refinement — Silverware's own visual identity, inspired by the reference layout. */
+.sw-home .sw-nav{position:sticky;top:0;background:rgba(8,7,12,.94);backdrop-filter:blur(18px);border-bottom:1px solid #342b43}
+.sw-home .sw-nav .nav-links{gap:21px}
+.sw-home .nav-links a{white-space:nowrap}
+.sw-home .nav-links .sw-nav-download{background:linear-gradient(110deg,#c6afff,#9872ed);color:#100d17;border:0}
+.sw-home .nav-links .sw-nav-download span{color:#100d17}
+.sw-home .sw-hero{min-height:670px;background:radial-gradient(ellipse at 76% 48%,#7449bd55 0,transparent 36%),radial-gradient(ellipse at 12% 78%,#35204c55 0,transparent 40%),linear-gradient(115deg,#09080e,#171021 55%,#09090d)}
+.sw-home .sw-hero:after{content:"S";position:absolute;right:4%;top:4%;font-size:clamp(300px,40vw,590px);line-height:1;font-weight:700;letter-spacing:-.13em;color:#ffffff04;pointer-events:none}
+.sw-home .sw-hero-grid{position:relative;z-index:2}
+.sw-home .sw-hero h1{font-size:clamp(64px,7.5vw,100px);line-height:.9;letter-spacing:-.085em}
+.sw-home .sw-hero-lede{max-width:490px;font-size:16px}
+.sw-home .sw-product-stage{filter:drop-shadow(0 35px 70px #0008)}
+.sw-home .sw-window{border:1px solid #765c9c;box-shadow:0 40px 110px #000d,0 0 65px #9c70ed24}
+.sw-home .sw-proof-grid{padding:31px 0}
+.sw-home .sw-proof-item strong{font-size:clamp(23px,3vw,31px);letter-spacing:-.06em}
+.sw-home .sw-products-section{padding:105px 0 112px;background:radial-gradient(ellipse at 50% 0,#3b285822,transparent 45%),#0d0b12}
+.sw-home .sw-products-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.sw-home .sw-product-card{min-height:280px;padding:23px;border-radius:8px;background:linear-gradient(150deg,#1c1727,#100e16);box-shadow:0 15px 35px #0003}
+.sw-home .sw-product-card:hover{transform:translateY(-6px);box-shadow:0 22px 45px #0007}
+.sw-home .sw-product-symbol{border-radius:13px;background:linear-gradient(145deg,#392950,#1b1526);box-shadow:inset 0 1px #ffffff16}
+.sw-home .sw-product-featured{border-color:#9872d0;background:linear-gradient(145deg,#29203a,#120f1b)}
+.sw-home .sw-product-price{display:inline-flex;align-items:baseline;gap:7px;margin-top:18px;color:#d7c5ff;font-size:21px;font-weight:700}
+.sw-home .sw-product-price small{color:#91869f;font:8px var(--sw-mono);letter-spacing:.1em}
+.sw-home .sw-feature-section{background:#09080d}
+.sw-home .sw-feature-card{border-radius:8px}
+.sw-home .sw-faq-section{padding:100px 0 110px;background:linear-gradient(180deg,#0d0b12,#09080d)}
+.sw-home .sw-faq-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sw-home .sw-faq-item{border-radius:8px;transition:border-color .2s,transform .2s}
+.sw-home .sw-faq-item:hover{border-color:#74579d;transform:translateY(-2px)}
+.sw-home .sw-community-card{padding:42px;border-color:#5b4775;background:radial-gradient(ellipse at 90% 0,#7650b52b,transparent 45%),#15111e}
+.sw-home .sw-community-card h3{font-size:clamp(30px,4vw,43px);letter-spacing:-.06em}
+@media(max-width:1050px){.sw-home .sw-products-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sw-home .nav-links{gap:12px!important}}
+@media(max-width:650px){.sw-home .sw-hero{min-height:0}.sw-home .sw-hero h1{font-size:clamp(58px,14vw,78px)}.sw-home .sw-hero-lede{font-size:14px}.sw-home .sw-products-grid,.sw-home .sw-faq-list{grid-template-columns:1fr}.sw-home .sw-product-card{min-height:235px}.sw-home .sw-community-card{padding:25px}.sw-home .sw-nav .nav-links{gap:4px!important}}
+
 </style>
 </head>
 <body class="sw-home">
 <header class="sw-nav"><div class="sw-wrap sw-nav-inner">
 <a class="sw-brand" href="/" aria-label="Silverware home"><img src="/assets/silverware-logo.jpg" alt="Silverware"></a>
 <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
-<nav class="nav-links" aria-label="Main navigation"><a href="#products">Products</a><a href="#features">Features</a><a href="#downloads">Downloads</a><a href="/access/">Access</a><a href="/account/">Account</a><a class="nav-cta" href="/login/">Sign in <span>↗</span></a></nav>
+<nav class="nav-links" aria-label="Main navigation">
+<a href="#products">Products</a>
+<a href="#features">Features</a>
+<a href="/access/">Free access</a>
+<a href="#faq">Guides &amp; FAQ</a>
+<a href="/access/">Store</a>
+<a href="/account/">Account</a>
+<a class="nav-cta" href="/login/">Login <span>↗</span></a>
+<a class="nav-cta sw-nav-download" href="#downloads">Download <span>↓</span></a>
+</nav>
 </div></header>
 <main id="top">
 <section class="sw-hero"><div class="sw-wrap sw-hero-grid"><div class="sw-hero-copy">
-<div class="sw-eyebrow"><span class="sw-live-dot"></span> THE OFFICIAL SILVERWARE WEBSITE</div>
-<h1>Take control<br>of your <span>setup.</span></h1>
-<p class="sw-hero-lede">Your Silverware experience starts here. Get the Windows launcher, keep up with releases and manage your account — all from one place.</p>
-<div class="sw-hero-actions"><a class="sw-btn sw-btn-primary" href="#downloads">Download Silverware <span>↗</span></a><a class="sw-btn sw-btn-secondary" href="/access/">Explore access</a></div>
-<div class="sw-hero-trust"><span>WINDOWS 10 / 11</span><i></i><span>OFFICIAL LAUNCHER</span><i></i><span>ACCOUNT PORTAL</span></div>
+<div class="sw-eyebrow"><span class="sw-live-dot"></span> THE OFFICIAL SILVERWARE MENU</div>
+<h1>Make every<br>move <span>count.</span></h1>
+<p class="sw-hero-lede">Discover Silverware for Counter-Strike 2. Get the Windows launcher, choose your access and manage your account — all from one place.</p>
+<div class="sw-hero-actions"><a class="sw-btn sw-btn-primary" href="#downloads">Explore Silverware <span>↗</span></a><a class="sw-btn sw-btn-secondary" href="/access/">Get access</a></div>
+<div class="sw-hero-trust"><span>COUNTER-STRIKE 2</span><i></i><span>WINDOWS 10 / 11</span><i></i><span>OFFICIAL LAUNCHER</span></div>
 </div><div class="sw-product-stage" aria-label="Silverware launcher preview"><div class="sw-stage-glow"></div><div class="sw-window">
 <div class="sw-window-top"><div class="sw-window-brand"><span class="sw-window-mark">S</span><span>SILVERWARE</span></div><div class="sw-window-controls"><i></i><i></i><i></i></div></div>
 <div class="sw-window-body"><aside class="sw-window-side"><div class="sw-side-active">⌂</div><div>▦</div><div>⚙</div><div>◉</div><span>V14</span></aside><div class="sw-window-main">
@@ -41,26 +85,40 @@
 <div class="sw-window-lower"><div><span class="sw-mini-label">RELEASES</span><b>Stay up to date</b></div><div class="sw-mini-icon">↗</div></div>
 </div></div><div class="sw-window-foot"><span>OFFICIAL SILVERWARE SOFTWARE</span><span>WINDOWS DESKTOP</span></div></div><div class="sw-float-tag"><span></span> YOUR SILVERWARE HUB</div></div></div>
 <div class="sw-hero-bottom"><div class="sw-wrap"><span>01 / THE SILVERWARE EXPERIENCE</span><a href="#products">EXPLORE SILVERWARE ↓</a></div></div></section>
-<section class="sw-proof-strip"><div class="sw-wrap sw-proof-grid"><div class="sw-proof-item"><strong>Windows</strong><span>DESKTOP LAUNCHER</span></div><div class="sw-proof-item"><strong>One place</strong><span>ACCOUNT &amp; ACCESS</span></div><div class="sw-proof-item"><strong>Always current</strong><span>RELEASE INFORMATION</span></div></div></section>
-<section class="sw-products-section" id="products"><div class="sw-wrap"><div class="sw-section-heading"><div><div class="sw-eyebrow">EXPLORE SILVERWARE</div><h2>Your tools.<br><span>Your setup.</span></h2></div><p>Everything connected to Silverware, organised into one straightforward experience.</p></div>
+<section class="sw-proof-strip" aria-label="Silverware access highlights"><div class="sw-wrap sw-proof-grid">
+<div class="sw-proof-item"><strong>CS2</strong><span>SUPPORTED GAME</span></div>
+<div class="sw-proof-item"><strong>24 Hours</strong><span>FREE REWARDED PASS</span></div>
+<div class="sw-proof-item"><strong>£10</strong><span>LIFETIME · ONE-TIME PAYMENT</span></div>
+</div></section></section>
+<section class="sw-products-section" id="products"><div class="sw-wrap">
+<div class="sw-section-heading"><div><div class="sw-eyebrow">OUR PRODUCTS</div><h2>Find your<br><span>Silverware.</span></h2></div><p>Choose how you want to get started. Explore the menu, pick an access option or get the official Windows launcher.</p></div>
 <div class="sw-products-grid">
-<a class="sw-product-card" href="#downloads"><div class="sw-product-art"><span class="sw-product-symbol">S</span><span class="sw-product-number">01 / DESKTOP</span></div><small>WINDOWS APPLICATION</small><h3>Silverware Launcher</h3><p>Your desktop starting point for Silverware, with the latest official launcher release.</p><span class="sw-product-arrow">↗</span></a>
-<a class="sw-product-card" href="/account/"><div class="sw-product-art"><span class="sw-product-symbol">◎</span><span class="sw-product-number">02 / ACCOUNT</span></div><small>ACCOUNT PORTAL</small><h3>Your Account</h3><p>Sign in, manage your account details and keep your Silverware access together.</p><span class="sw-product-arrow">↗</span></a>
-<a class="sw-product-card" href="/access/"><div class="sw-product-art"><span class="sw-product-symbol">✦</span><span class="sw-product-number">03 / ACCESS</span></div><small>ACCESS OPTIONS</small><h3>Access Silverware</h3><p>Explore the available access options and find the right way to get started.</p><span class="sw-product-arrow">↗</span></a>
-</div></div></section>
-<section class="sw-feature-section" id="features"><div class="sw-wrap"><div class="sw-section-heading"><div><div class="sw-eyebrow">MADE TO WORK TOGETHER</div><h2>Everything<br><span>in sync.</span></h2></div><p>A simple home for the launcher, account tools and the information that matters.</p></div>
-<div class="sw-feature-grid"><article class="sw-feature-card"><div class="sw-feature-icon">▣</div><span class="sw-card-index">01 / LAUNCHER</span><h3>One place to start</h3><p>Get the official Windows launcher from the Silverware release feed.</p><div class="sw-card-arrow">↗</div></article><article class="sw-feature-card"><div class="sw-feature-icon">⟳</div><span class="sw-card-index">02 / RELEASES</span><h3>Keep up to date</h3><p>See the latest published launcher build and read its release notes.</p><div class="sw-card-arrow">↗</div></article><article class="sw-feature-card"><div class="sw-feature-icon">◎</div><span class="sw-card-index">03 / ACCOUNT</span><h3>Your access, together</h3><p>Use the account portal to sign in and manage your Silverware access.</p><div class="sw-card-arrow">↗</div></article></div></div></section>
+<a class="sw-product-card" href="#features"><div class="sw-product-art"><span class="sw-product-symbol">S</span><span class="sw-product-number">01 / CS2</span></div><small>COUNTER-STRIKE 2</small><h3>Silverware Menu</h3><p>Explore the Silverware project and the tools that bring your setup together.</p><span class="sw-product-arrow">↗</span></a>
+<a class="sw-product-card" href="/sponsor.html"><div class="sw-product-art"><span class="sw-product-symbol">24</span><span class="sw-product-number">02 / FREE</span></div><small>REWARDED ACCESS</small><h3>24-hour pass</h3><p>Get a temporary access key by completing an eligible rewarded offer.</p><span class="sw-product-arrow">↗</span></a>
+<a class="sw-product-card sw-product-featured" href="/access/"><div class="sw-product-art"><span class="sw-product-symbol">✦</span><span class="sw-product-number">03 / LIFETIME</span></div><small>ONE-TIME PURCHASE</small><h3>Lifetime access</h3><p>One £10 payment. No recurring subscription. Access is linked to your account.</p><span class="sw-product-price">£10 <small>ONCE</small></span><span class="sw-product-arrow">↗</span></a>
+<a class="sw-product-card" href="#downloads"><div class="sw-product-art"><span class="sw-product-symbol">↓</span><span class="sw-product-number">04 / WINDOWS</span></div><small>DESKTOP APPLICATION</small><h3>Silverware Launcher</h3><p>Download the official Windows launcher from the latest published release.</p><span class="sw-product-arrow">↗</span></a>
+</div></div></section></section>
+<section class="sw-feature-section" id="features"><div class="sw-wrap"><div class="sw-section-heading"><div><div class="sw-eyebrow">EXPLORE THE EXPERIENCE</div><h2>Everything you need.<br><span>One place.</span></h2></div><p>Your launcher, account portal and release information — connected in one straightforward hub.</p></div>
+<div class="sw-feature-grid"><article class="sw-feature-card"><div class="sw-feature-icon">▣</div><span class="sw-card-index">01 / LAUNCHER</span><h3>Your desktop starting point</h3><p>Get the official Windows launcher from the Silverware release feed.</p><div class="sw-card-arrow">↗</div></article><article class="sw-feature-card"><div class="sw-feature-icon">⟳</div><span class="sw-card-index">02 / RELEASES</span><h3>Always up to date</h3><p>See the latest published launcher build and read its release notes.</p><div class="sw-card-arrow">↗</div></article><article class="sw-feature-card"><div class="sw-feature-icon">◎</div><span class="sw-card-index">03 / ACCOUNT</span><h3>Account and access</h3><p>Use the account portal to sign in and manage your Silverware access.</p><div class="sw-card-arrow">↗</div></article></div></div></section>
 <section class="sw-download-section" id="downloads"><div class="sw-wrap"><div class="sw-section-heading sw-download-heading"><div><div class="sw-eyebrow">GET STARTED</div><h2>Get Silverware<br><span>on your PC.</span></h2></div><p>Download the official Windows launcher from the latest project release. The download appears here when an installer is available.</p></div>
 <div class="sw-release-card"><div class="sw-release-left"><div class="sw-release-label"><span></span> OFFICIAL RELEASE FEED <b>WINDOWS</b></div><h3 id="release-title">Checking latest release…</h3><p id="release-description">Connecting to the Silverware launcher release feed.</p><div class="sw-release-meta"><span id="release-version">VERSION —</span><span id="release-date">DATE —</span></div></div><div class="sw-release-right"><a id="download-button" class="sw-btn sw-btn-primary disabled" href="https://github.com/jlabisdabest-sudo/silverware-launcher/releases" target="_blank" rel="noreferrer">Checking download…</a><a class="sw-release-all" href="https://github.com/jlabisdabest-sudo/silverware-launcher/releases" target="_blank" rel="noreferrer">View all releases ↗</a></div></div>
 <p class="sw-download-note">This page only offers the Windows launcher installer. Internal DLLs and source archives are not listed as downloads.</p></div></section>
 <section class="sw-account-section"><div class="sw-wrap sw-account-grid"><div><div class="sw-eyebrow">YOUR SILVERWARE ACCOUNT</div><h2>Get set up.<br><span>Stay connected.</span></h2><p>Sign in to your account, check your access or create an account to get started.</p></div><div class="sw-account-links"><a href="/login/"><span>01</span><b>Sign in or create an account</b><i>↗</i></a><a href="/account/"><span>02</span><b>Manage your account</b><i>↗</i></a><a href="/access/"><span>03</span><b>Explore access options</b><i>↗</i></a></div></div></section>
-<section class="sw-faq-section" id="faq"><div class="sw-wrap"><div class="sw-section-heading"><div><div class="sw-eyebrow">NEED A HAND?</div><h2>Frequently asked<br><span>questions.</span></h2></div><p>Quick answers to help you get started with Silverware.</p></div><div class="sw-faq-list">
-<article class="sw-faq-item"><h3>Where do I download Silverware?</h3><p>Use the official download section above. It checks the Silverware launcher release feed and only offers a Windows installer when one is attached.</p></article>
-<article class="sw-faq-item"><h3>How do I manage my account?</h3><p>Open the Account page to manage your account, or use Sign in to access your account portal.</p></article>
-<article class="sw-faq-item"><h3>Where can I check my access?</h3><p>Visit the Access page for the current access options and related information.</p></article>
-<article class="sw-faq-item"><h3>Where do I find updates?</h3><p>The latest launcher release and its release notes are shown in the download section. You can also browse all releases on GitHub.</p></article>
-</div></div></section>
-<section class="sw-community-section"><div class="sw-wrap"><div class="sw-community-card"><div class="sw-community-label">THE SILVERWARE PROJECT</div><h3>Stay in the loop.</h3><p>Follow the project, browse the source repository and keep an eye on official launcher releases.</p><div class="sw-community-actions"><a class="sw-btn sw-btn-primary" href="https://github.com/jlabisdabest-sudo/silverware-launcher/releases" target="_blank" rel="noreferrer">Latest releases ↗</a><a class="sw-btn sw-btn-secondary" href="https://github.com/jlabisdabest-sudo/silverware" target="_blank" rel="noreferrer">GitHub repository ↗</a></div></div></div></section>
+<section class="sw-faq-section" id="faq"><div class="sw-wrap">
+<div class="sw-section-heading"><div><div class="sw-eyebrow">NEED A HAND?</div><h2>Frequently asked<br><span>questions.</span></h2></div><p>Quick answers about Silverware, downloads and choosing your access.</p></div>
+<div class="sw-faq-list">
+<article class="sw-faq-item"><h3>What is Silverware?</h3><p>Silverware is a Counter-Strike 2 project with a Windows launcher and an account portal for managing access.</p></article>
+<article class="sw-faq-item"><h3>Where do I download the launcher?</h3><p>Use the download section above. It checks the official release feed and only offers a Windows installer when an .exe is attached.</p></article>
+<article class="sw-faq-item"><h3>How does free access work?</h3><p>Complete an eligible rewarded offer through the integrated offerwall to receive one temporary 24-hour access key.</p></article>
+<article class="sw-faq-item"><h3>Is lifetime access a subscription?</h3><p>No. Lifetime access is a one-time £10 GBP purchase with no recurring subscription. It is added to your account after Stripe confirms payment.</p></article>
+<article class="sw-faq-item"><h3>Do I need an account?</h3><p>Yes. Sign in or create an account to purchase lifetime access and manage your Silverware access.</p></article>
+<article class="sw-faq-item"><h3>Where can I find updates?</h3><p>The latest launcher release and its release notes appear in the download section. You can also browse all published releases on GitHub.</p></article>
+</div></div></section></section>
+<section class="sw-community-section"><div class="sw-wrap"><div class="sw-community-card">
+<div class="sw-community-label">READY TO GET STARTED?</div><h3>Your next step starts here.</h3>
+<p>Choose a free 24-hour pass, get lifetime access or download the official Silverware launcher.</p>
+<div class="sw-community-actions"><a class="sw-btn sw-btn-primary" href="/access/">Explore access options ↗</a><a class="sw-btn sw-btn-secondary" href="/account/">Open account portal ↗</a><a class="sw-btn sw-btn-secondary" href="https://github.com/jlabisdabest-sudo/silverware-launcher/releases" target="_blank" rel="noreferrer">Latest releases ↗</a></div>
+</div></div></section></section>
 </main>
 <footer class="sw-footer"><div class="sw-wrap sw-footer-inner"><a class="sw-footer-brand" href="/"><img src="/assets/silverware-logo.jpg" alt="Silverware"></a><span>INDEPENDENTLY BUILT. ALWAYS EVOLVING.</span><nav aria-label="Footer navigation"><a href="/privacy/">Privacy</a><a href="https://github.com/jlabisdabest-sudo/silverware" target="_blank" rel="noreferrer">GitHub ↗</a><a href="#faq">FAQ</a><a href="#top">Back to top ↑</a></nav></div></footer>
 <script src="/assets/site.js"></script>
