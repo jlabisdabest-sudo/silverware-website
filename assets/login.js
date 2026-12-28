@@ -3,6 +3,7 @@ const $ = (id) => document.getElementById(id);
 let mode = new URLSearchParams(location.search).get("mode") === "register" ? "register" : "login";
 let turnstileWidget = null;
 let turnstileResponse = "";
+let pendingVerificationEmail = "";
 
 if (SW.token) {
   SW.call("/api/me", { auth: true }).then(r => {
@@ -82,12 +83,14 @@ $("auth-form").addEventListener("submit", async event => {
     }
     const result = await SW.call(mode === "register" ? "/api/register" : "/api/login", { method: "POST", body });
     if (mode === "register" && result.ok && result.data.verificationRequired) {
+      pendingVerificationEmail = identifier;
       $("verification-email").textContent = identifier;
       $("verification-notice").hidden = false;
       $("auth-form").hidden = true;
       $("google-area").hidden = true;
       document.querySelector(".auth-tabs").hidden = true;
-      msg.textContent = "";
+      $("verification-code").focus();
+      msg.textContent = "ENTER THE 6-DIGIT CODE WE SENT TO YOUR EMAIL.";
       return;
     }
     if (!result.ok || !result.data.token) {
@@ -106,6 +109,18 @@ $("auth-form").addEventListener("submit", async event => {
   finally { button.disabled = false; }
 });
 
+async function resendVerificationCode(email) {
+  const msg = $("auth-message");
+  $("resend-code").disabled = true;
+  try {
+    const r = await SW.call("/api/resend-verification", { method: "POST", body: { email } });
+    msg.textContent = (r.data.message || "IF THE ACCOUNT NEEDS VERIFICATION, A NEW CODE WILL BE SENT.").toUpperCase();
+  } catch (_) { msg.textContent = "COULD NOT REACH THE SERVER."; }
+  finally { setTimeout(() => { $("resend-code").disabled = false; }, 30000); }
+}
+$("resend-code").addEventListener("click", () => {
+  if (pendingVerificationEmail) resendVerificationCode(pendingVerificationEmail);
+});
 $("resend-verification").addEventListener("click", async () => {
   const email = $("auth-email").value.trim();
   const msg = $("auth-message");
@@ -113,9 +128,28 @@ $("resend-verification").addEventListener("click", async () => {
   $("resend-verification").disabled = true;
   try {
     const r = await SW.call("/api/resend-verification", { method: "POST", body: { email } });
-    msg.textContent = r.data.message || "IF THE ACCOUNT NEEDS VERIFICATION, A NEW EMAIL WILL BE SENT.";
+    msg.textContent = (r.data.message || "IF THE ACCOUNT NEEDS VERIFICATION, A NEW CODE WILL BE SENT.").toUpperCase();
   } catch (_) { msg.textContent = "COULD NOT REACH THE SERVER."; }
-  finally { $("resend-verification").disabled = false; }
+  finally { setTimeout(() => { $("resend-verification").disabled = false; }, 30000); }
+});
+$("verification-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const code = $("verification-code").value.trim();
+  const msg = $("auth-message"), button = $("verify-code-submit");
+  if (!/^\\d{6}$/.test(code)) { msg.textContent = "ENTER THE 6-DIGIT CODE FROM YOUR EMAIL."; return; }
+  button.disabled = true;
+  msg.textContent = "VERIFYING EMAIL…";
+  try {
+    const result = await SW.call("/api/verify-email", { method: "POST", body: { email: pendingVerificationEmail, code } });
+    if (!result.ok || !result.data.token) {
+      msg.textContent = String(result.data.error || "VERIFICATION FAILED. REQUEST A NEW CODE.").toUpperCase();
+      return;
+    }
+    SW.setToken(result.data.token);
+    msg.textContent = "EMAIL VERIFIED. REDIRECTING…";
+    location.href = next;
+  } catch (_) { msg.textContent = "COULD NOT REACH THE SERVER."; }
+  finally { button.disabled = false; }
 });
 renderMode();
 
