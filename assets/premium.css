@@ -112,3 +112,7 @@ body.sw-home{--sans:'Manrope',sans-serif;background:#08090b;color:#f0f0f2}
  .sw-footer-inner{align-items:flex-start;flex-direction:column}
  .sw-footer nav{flex-wrap:wrap}
 }
+
+/* Official wordmark used across all public site pages */
+.brand-logo{display:block;width:180px;height:auto;max-height:48px;object-fit:contain}
+@media(max-width:600px){.brand-logo{width:150px;max-height:42px}}
