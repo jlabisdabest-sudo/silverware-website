@@ -10,6 +10,13 @@ let selectedDllFile = null;
 
 const $ = id => document.getElementById(id);
 
+// Safety guard: admin action forms must never navigate back to the login page.
+// The unlock form is the only form allowed to perform its own submit flow.
+document.addEventListener("submit", event => {
+  const form = event.target;
+  if (form && form.id !== "gate-form") event.preventDefault();
+}, true);
+
 const msg = (id, text) => {
   $(id).textContent = String(text || "").toUpperCase();
 };
