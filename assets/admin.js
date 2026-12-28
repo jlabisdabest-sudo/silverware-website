@@ -10,25 +10,8 @@ let selectedDllFile = null;
 
 const $ = id => document.getElementById(id);
 
-/* Delegated lifetime-key controls are attached immediately.
-   This remains active even if a later admin-panel feature fails to initialise. */
-document.addEventListener("click", event => {
-  const button = event.target.closest("#life-create-btn");
-  if (!button) return;
-  event.preventDefault();
-  const output = document.getElementById("lifetime-key-output");
-  output.textContent = "BUTTON CLICK DETECTED — STARTING...";
-  if (typeof window.createLifetimeKey === "function") {
-    window.createLifetimeKey();
-  } else {
-    output.textContent = "ADMIN SCRIPT INITIALISATION FAILED. Reload and check the browser console.";
-  }
-});
-document.addEventListener("submit", event => {
-  if (!event.target.matches("#life-form")) return;
-  event.preventDefault();
-  if (typeof window.createLifetimeKey === "function") window.createLifetimeKey();
-});
+// Expose the lifetime-key action immediately; the button calls it directly.
+window.createLifetimeKey = createLifetimeKey;
 
 const msg = (id, text) => {
   $(id).textContent = String(text || "").toUpperCase();
@@ -206,7 +189,6 @@ async function createLifetimeKey() {
   }
 }
 
-window.createLifetimeKey=createLifetimeKey;
 $("revoke-form").addEventListener("submit",async e=>{
   e.preventDefault();
   const key=$("revoke-key").value.trim();
