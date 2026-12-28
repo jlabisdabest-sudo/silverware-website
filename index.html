@@ -3,28 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#09090d">
-  <meta name="description" content="Silverware — a configurable desktop project with a focused interface, project updates and account-based access.">
-  <meta property="og:title" content="Silverware — Built around your workflow">
-  <meta property="og:description" content="Explore Silverware, review the latest release and manage project access.">
+  <meta name="theme-color" content="#08090b">
+  <meta name="description" content="Silverware — the official home for the Windows launcher, releases and account access.">
+  <meta property="og:title" content="Silverware">
+  <meta property="og:description" content="The official Silverware launcher, releases and account access.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://silverware.cc/">
-  <title>Silverware — Built around your workflow</title>
+  <title>Silverware — Official Site</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="assets/premium.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/premium.css">
 </head>
-<body>
-  <div class="noise"></div><div class="topline"></div>
+<body class="sw-home">
   <header class="nav wrap">
-    <a class="brand" href="#top" aria-label="Silverware home"><span class="brand-mark">S</span><span>SILVERWARE<span class="brand-dot">.</span></span></a>
-    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+    <a class="brand" href="/" aria-label="Silverware home"><img class="brand-logo" src="/assets/silverware-logo.jpg" alt="Silverware"></a>
+    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
     <nav class="nav-links" aria-label="Main navigation">
-      <a href="#features">Features</a>
-      <a href="#showcase">Interface</a>
-      <a href="#updates">Releases</a>
+      <a href="#features">Overview</a>
+      <a href="#interface">Interface</a>
+      <a href="#releases">Downloads</a>
       <a href="/access/">Access</a>
       <a href="/account/">Account</a>
       <a class="nav-cta" href="/login/">Sign in <span>↗</span></a>
@@ -32,128 +31,99 @@
   </header>
 
   <main id="top">
-    <section class="hero wrap">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="pulse"></span> THE SILVERWARE PROJECT <span class="eyebrow-line"></span> EST. 2026</div>
-        <h1>BUILT AROUND<br><span class="gradient">YOUR FLOW.</span></h1>
-        <p class="hero-sub">A configurable Windows desktop project with a focused interface, flexible settings and a clear place to follow builds, updates and access.</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#updates">Download the launcher <span>↗</span></a>
-          <a class="button ghost" href="/access/">View access options <span>→</span></a>
+    <section class="sw-hero wrap">
+      <div class="sw-hero-copy">
+        <div class="sw-kicker"><span></span> OFFICIAL SILVERWARE WEBSITE</div>
+        <h1>A cleaner way<br>to run <em>Silverware.</em></h1>
+        <p class="sw-lede">Your home for the Silverware Windows launcher, official releases and account access. One place to get the latest build and keep everything organised.</p>
+        <div class="sw-actions">
+          <a class="sw-button sw-button-light" href="#releases">Get the launcher <span>↗</span></a>
+          <a class="sw-button sw-button-outline" href="/access/">View access options</a>
         </div>
-        <div class="hero-meta">
-          <span><i class="meta-dot"></i> WINDOWS DESKTOP PROJECT</span>
-          <span>BLACK / SILVER / VIOLET</span>
+        <div class="sw-meta"><span>WINDOWS</span><i></i><span>OFFICIAL RELEASES</span><i></i><span>ACCOUNT ACCESS</span></div>
+      </div>
+      <div class="sw-brand-panel">
+        <div class="sw-brand-frame">
+          <img src="/assets/silverware-logo.jpg" alt="Silverware chrome logo">
+          <div class="sw-brand-caption"><span>EST. 2026</span><span>INDEPENDENT PROJECT</span></div>
         </div>
+        <p class="sw-brand-note">SILVERWARE / DESKTOP SOFTWARE</p>
       </div>
-      <div class="hero-art" aria-label="Silverware abstract brand artwork">
-        <div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div>
-        <div class="art-core"><span>S</span></div>
-        <div class="art-label label-top">SW / SYSTEM 04</div>
-        <div class="art-label label-bottom">CONFIGURED AROUND YOU</div>
-        <div class="art-cross cross-one"></div><div class="art-cross cross-two"></div>
-      </div>
-      <div class="hero-index"><span>01</span><span class="index-rule"></span><span>INTRODUCING SILVERWARE</span></div>
+      <div class="sw-hero-bottom"><span>01 — THE PROJECT</span><span>SCROLL TO EXPLORE ↓</span></div>
     </section>
 
-    <section class="ticker" aria-label="Silverware project values">
-      <div class="ticker-track">
-        <span>FOCUSED INTERFACE</span><b>✳</b><span>CONFIGURABLE BY DESIGN</span><b>✳</b><span>PROJECT-LED UPDATES</span><b>✳</b><span>FOCUSED INTERFACE</span><b>✳</b><span>CONFIGURABLE BY DESIGN</span><b>✳</b>
+    <section class="sw-section wrap" id="features">
+      <div class="sw-section-heading">
+        <div><div class="sw-index">01 / OVERVIEW</div><h2>Everything in<br>one place.</h2></div>
+        <p>Find the launcher, read release notes and manage your access without digging through separate links or old downloads.</p>
+      </div>
+      <div class="sw-feature-list">
+        <article><span>01</span><div><h3>The launcher</h3><p>A dedicated Windows application with a focused interface for managing your Silverware setup.</p></div><b>↗</b></article>
+        <article><span>02</span><div><h3>Project updates</h3><p>Check the latest published version and review its notes before installing.</p></div><b>↗</b></article>
+        <article><span>03</span><div><h3>Account access</h3><p>Sign in, manage your account and review the access options available to you.</p></div><b>↗</b></article>
       </div>
     </section>
 
-    <section class="section wrap" id="features">
-      <div class="section-head">
-        <div><div class="eyebrow">01 / WHAT'S INSIDE</div><h2>LESS FRICTION.<br><span class="muted">MORE FOCUS.</span></h2></div>
-        <p class="section-intro">Explore the project areas in one consistent interface. The exact tools and options available depend on the published build and its release notes.</p>
-      </div>
-      <div class="feature-grid">
-        <article class="feature-card"><div class="feature-number">01 / INPUT</div><div class="feature-icon">⌁</div><h3>Movement suite</h3><p>Movement-focused options and configurable controls, organised in one place.</p><span class="card-foot">MOVEMENT / INPUT</span></article>
-        <article class="feature-card"><div class="feature-number">02 / DISPLAY</div><div class="feature-icon">◈</div><h3>Visual tools</h3><p>Customisable visual settings with a clear, preview-oriented configuration experience.</p><span class="card-foot">VISUALS / DISPLAY</span></article>
-        <article class="feature-card"><div class="feature-number">03 / WORKSPACE</div><div class="feature-icon">✳</div><h3>Personalisation</h3><p>Adjust the interface and settings to suit your preferred setup and workflow.</p><span class="card-foot">CONFIG / INTERFACE</span></article>
-        <article class="feature-card"><div class="feature-number">04 / RELEASES</div><div class="feature-icon">⌘</div><h3>Project updates</h3><p>Follow published builds, release notes and project changes from one place.</p><span class="card-foot">VERSIONS / CHANGELOG</span></article>
-      </div>
-      <p class="fineprint">Feature descriptions are general project highlights, not a guarantee that every feature is present in every release. Check the release notes before installing.</p>
-    </section>
-
-    <section class="showcase" id="showcase">
-      <div class="wrap showcase-inner">
-        <div class="showcase-visual">
-          <div class="mock-window">
-            <div class="mock-bar"><span></span><span></span><span></span><label>SILVERWARE / CONTROL PANEL</label></div>
-            <div class="mock-content">
-              <aside><b class="mock-logo">S.</b><i></i><i></i><i></i><i></i></aside>
-              <div class="mock-main">
-                <div class="mock-kicker">WORKSPACE / CONFIGURATION</div>
-                <div class="mock-title">MOVEMENT</div>
-                <div class="mock-row"><span>Auto strafe</span><b class="switch on"></b></div>
-                <div class="mock-row"><span>Edge jump</span><b class="switch"></b></div>
-                <div class="mock-row"><span>Fast stop</span><b class="switch on"></b></div>
-                <div class="mock-row"><span>Menu accent</span><b class="swatch"></b></div>
-                <div class="mock-slider"><span></span></div>
-              </div>
+    <section class="sw-interface" id="interface">
+      <div class="wrap sw-interface-inner">
+        <div class="sw-interface-copy">
+          <div class="sw-index">02 / INTERFACE</div>
+          <h2>Built to stay<br><em>out of your way.</em></h2>
+          <p>Silverware is designed around a straightforward desktop workflow. The website preview is illustrative; the installed application is the source of truth for available controls and features.</p>
+          <a class="sw-inline-link" href="https://github.com/jlabisdabest-sudo/silverware" target="_blank" rel="noreferrer">EXPLORE THE PROJECT REPOSITORY ↗</a>
+        </div>
+        <div class="sw-interface-card">
+          <div class="sw-window-top"><span></span><span></span><span></span><small>SILVERWARE / WORKSPACE</small></div>
+          <div class="sw-window-body">
+            <aside><img src="/assets/silverware-logo.jpg" alt=""><i></i><i></i><i></i></aside>
+            <div class="sw-window-main">
+              <small>CONTROL PANEL / OVERVIEW</small>
+              <h3>Welcome back.</h3>
+              <div class="sw-window-line"><span>Launcher status</span><b>READY</b></div>
+              <div class="sw-window-line"><span>Release channel</span><b>STABLE</b></div>
+              <div class="sw-window-line"><span>Account</span><b>CONNECTED</b></div>
+              <div class="sw-window-foot">A SIMPLE PLACE TO START.</div>
             </div>
           </div>
-          <div class="visual-caption">INTERFACE STUDY / CONCEPT PREVIEW</div>
-        </div>
-        <div class="showcase-copy">
-          <div class="eyebrow">02 / THE INTERFACE</div>
-          <h2>ONE PLACE.<br><span class="muted">YOUR SETTINGS.</span></h2>
-          <p>A consistent visual language, clear navigation and settings designed to be easy to understand. This preview is illustrative and is not a screenshot of the current application.</p>
-          <a class="text-link" href="https://github.com/jlabisdabest-sudo/silverware" target="_blank" rel="noreferrer">VIEW SOURCE REPOSITORY <span>↗</span></a>
         </div>
       </div>
     </section>
 
-    <section class="section wrap" id="updates">
-      <div class="section-head">
-        <div><div class="eyebrow">03 / DOWNLOADS & UPDATES</div><h2>WHAT'S NEW<br><span class="muted">IN SILVERWARE.</span></h2></div>
-        <p class="section-intro">The latest Silverware launcher installer is loaded from the dedicated launcher release feed. Review the version and notes before installing.</p>
+    <section class="sw-section wrap" id="releases">
+      <div class="sw-section-heading">
+        <div><div class="sw-index">03 / DOWNLOADS</div><h2>Latest release.</h2></div>
+        <p>Downloads are taken from the official launcher release feed. Only a Windows installer is offered here — never an internal DLL or source archive.</p>
       </div>
-      <div class="release-panel">
-        <div class="release-main">
-          <div class="release-status"><span class="pulse"></span> OFFICIAL GITHUB RELEASES</div>
+      <div class="sw-release">
+        <div class="sw-release-info">
+          <div class="sw-release-label"><span></span> OFFICIAL LAUNCHER RELEASE</div>
           <h3 id="release-title">Checking latest release…</h3>
-          <p id="release-description">Connecting to the Silverware release feed.</p>
-          <div class="release-tags"><span id="release-version">VERSION —</span><span id="release-date">DATE —</span></div>
+          <p id="release-description">Connecting to the Silverware launcher release feed.</p>
+          <div class="sw-release-meta"><span id="release-version">VERSION —</span><span id="release-date">DATE —</span></div>
         </div>
-        <div class="release-actions">
-          <a id="download-button" class="button primary disabled" href="https://github.com/jlabisdabest-sudo/silverware/releases" target="_blank" rel="noreferrer">View releases ↗</a>
-          <a class="text-link" href="https://github.com/jlabisdabest-sudo/silverware-launcher/releases" target="_blank" rel="noreferrer">ALL LAUNCHER RELEASES <span>↗</span></a>
+        <div class="sw-release-action">
+          <a id="download-button" class="sw-button sw-button-light disabled" href="https://github.com/jlabisdabest-sudo/silverware-launcher/releases" target="_blank" rel="noreferrer">Checking download…</a>
+          <a class="sw-inline-link" href="https://github.com/jlabisdabest-sudo/silverware-launcher/releases" target="_blank" rel="noreferrer">VIEW ALL RELEASES ↗</a>
         </div>
       </div>
-      <div class="release-note"><span>DOWNLOAD NOTE</span> The download button only offers a Windows .exe installer from the dedicated launcher repository. It will never substitute the internal DLL or a source archive.</div>
+      <p class="sw-footnote">Always check the release notes and verify the publisher before running an installer.</p>
     </section>
 
-    <section class="access-strip">
-      <div class="wrap access-inner">
-        <div><div class="eyebrow">04 / ACCESS OPTIONS</div><h2>FIND YOUR<br><span class="muted">WAY IN.</span></h2><p>Choose a rewarded 24-hour pass or a one-time lifetime licence linked to your Silverware account. View the full details before choosing.</p></div>
-        <a class="button primary" href="/access/">Explore access <span>↗</span></a>
-      </div>
-    </section>
-
-    <section class="section wrap" id="updates-links">
-      <div class="section-head">
-        <div><div class="eyebrow">05 / FOLLOW THE PROJECT</div><h2>STAY IN<br><span class="muted">THE LOOP.</span></h2></div>
-        <p class="section-intro">Follow development, review source changes and check published releases through the official project channels.</p>
-      </div>
-      <div class="link-grid">
-        <a href="https://github.com/jlabisdabest-sudo/silverware" target="_blank" rel="noreferrer"><span>01</span><b>GitHub repository</b><i>↗</i></a>
-        <a href="https://github.com/jlabisdabest-sudo/silverware/releases" target="_blank" rel="noreferrer"><span>02</span><b>Release history</b><i>↗</i></a>
-        <a href="https://github.com/jlabisdabest-sudo/silverware/issues" target="_blank" rel="noreferrer"><span>03</span><b>Report an issue</b><i>↗</i></a>
-        <a href="/privacy/"><span>04</span><b>Privacy policy</b><i>→</i></a>
+    <section class="sw-access">
+      <div class="wrap sw-access-inner">
+        <div><div class="sw-index">04 / ACCESS</div><h2>Your account.<br><em>Your access.</em></h2><p>Choose the available access route and manage it through your Silverware account.</p></div>
+        <div class="sw-access-actions"><a class="sw-button sw-button-light" href="/access/">Explore access options ↗</a><a class="sw-inline-link" href="/account/">OPEN YOUR ACCOUNT →</a></div>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="wrap footer-inner">
-      <a class="brand" href="#top"><span class="brand-mark">S</span><span>SILVERWARE<span class="brand-dot">.</span></span></a>
+  <footer class="sw-footer">
+    <div class="wrap sw-footer-inner">
+      <a href="/" aria-label="Silverware home"><img src="/assets/silverware-logo.jpg" alt="Silverware"></a>
       <span>INDEPENDENT PROJECT / 2026</span>
-      <span>REVIEW RELEASE NOTES BEFORE INSTALLING.</span>
-      <a href="#top">BACK TO TOP ↑</a>
+      <nav><a href="/privacy/">Privacy</a><a href="https://github.com/jlabisdabest-sudo/silverware" target="_blank" rel="noreferrer">GitHub ↗</a><a href="#top">Back to top ↑</a></nav>
     </div>
   </footer>
-  <script src="assets/site.js"></script>
+  <script src="/assets/site.js"></script>
 </body>
 </html>
