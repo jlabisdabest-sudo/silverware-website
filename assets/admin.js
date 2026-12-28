@@ -145,25 +145,54 @@ $("issue-24").onclick=async()=>{
   } catch(e) {msg("admin-msg",e.message);}
 };
 
-$("life-form").addEventListener("submit",async e=>{
-  e.preventDefault();
+async function createLifetimeKey() {
   const username=$("life-user").value.trim();
   const email=$("life-email").value.trim();
-  if(email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email))
-    return msg("admin-msg","ENTER A VALID EMAIL ADDRESS.");
+  const output=$("lifetime-key-output");
+  const button=$("life-create-btn");
+
+  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    msg("admin-msg","ENTER A VALID EMAIL ADDRESS.");
+    return;
+  }
+
   if(!username && !email && !confirm("Create an unassigned lifetime key with no username or email?")) return;
+
+  button.disabled=true;
+  button.textContent="CREATING KEY...";
+  output.textContent="CONTACTING SILVERWARE SERVER...";
+
   try {
     const body={plan:"lifetime"};
     if(username) body.username=username;
     if(email) body.email=email;
+
     const d=await call("/admin/issue",{method:"POST",body});
-    $("lifetime-key-output").textContent=d.key || "KEY CREATED — CHECK THE KEYS TAB.";
+
+    if(!d.key) throw new Error(d.error || "The server did not return a key.");
+
+    output.textContent=d.key;
     msg("admin-msg",username||email?"LIFETIME KEY CREATED.":"UNASSIGNED LIFETIME KEY CREATED.");
     $("life-user").value="";
     $("life-email").value="";
-    loadKeys();loadAccounts();
-  } catch(e) {msg("admin-msg",e.message);}
+    loadKeys();
+    loadAccounts();
+  } catch(error) {
+    console.error("Lifetime key creation failed:",error);
+    output.textContent="FAILED: "+error.message;
+    msg("admin-msg",error.message);
+  } finally {
+    button.disabled=false;
+    button.textContent="CREATE LIFETIME KEY";
+  }
+}
+
+window.createLifetimeKey=createLifetimeKey;
+$("life-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  createLifetimeKey();
 });
+$("life-create-btn").addEventListener("click",createLifetimeKey);
 
 $("revoke-form").addEventListener("submit",async e=>{
   e.preventDefault();
