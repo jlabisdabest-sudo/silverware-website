@@ -144,12 +144,41 @@ $("key-next").onclick=()=>{keyCursor+=50;loadKeys();};
 // KEY ACTIONS
 
 $("issue-24").onclick=async()=>{
+  const email=$("issue-24-email").value.trim();
+
+  if(email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) {
+    msg("admin-msg","ENTER A VALID EMAIL ADDRESS OR LEAVE IT BLANK.");
+    return;
+  }
+
+  const button=$("issue-24");
+  button.disabled=true;
+  button.textContent="CREATING KEY...";
+
   try {
-    const d=await call("/admin/create",{method:"POST",body:{type:"24h"}});
+    const body={type:"24h"};
+    if(email) body.email=email;
+
+    const d=await call("/admin/create",{method:"POST",body});
+    if(!d || !d.key) throw new Error((d && d.error) || "The server did not return a key.");
+
     $("issued-key").textContent=d.key;
-    msg("admin-msg","24-HOUR KEY CREATED.");
+    $("issue-24-email").value="";
+
+    const status=d.emailSent
+      ? "24-HOUR KEY CREATED AND EMAIL SENT."
+      : email
+        ? (d.message || "KEY CREATED, BUT EMAIL WAS NOT SENT.")
+        : "24-HOUR KEY CREATED. NO EMAIL REQUESTED.";
+
+    msg("admin-msg",status);
     loadKeys();
-  } catch(e) {msg("admin-msg",e.message);}
+  } catch(e) {
+    msg("admin-msg",e.message);
+  } finally {
+    button.disabled=false;
+    button.textContent="Create key";
+  }
 };
 
 let lifetimeRequestPending = false;
