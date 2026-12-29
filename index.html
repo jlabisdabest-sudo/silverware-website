@@ -53,6 +53,17 @@
 @media(max-width:1050px){.sw-home .sw-products-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sw-home .nav-links{gap:12px!important}}
 @media(max-width:650px){.sw-home .sw-hero{min-height:0}.sw-home .sw-hero h1{font-size:clamp(58px,14vw,78px)}.sw-home .sw-hero-lede{font-size:14px}.sw-home .sw-products-grid,.sw-home .sw-faq-list{grid-template-columns:1fr}.sw-home .sw-product-card{min-height:235px}.sw-home .sw-community-card{padding:25px}.sw-home .sw-nav .nav-links{gap:4px!important}}
 
+
+/* Screenshot gallery */
+.sw-gallery-section{padding:88px 0 96px;background:linear-gradient(180deg,#0d0b12,#100d17);border-top:1px solid #302a3b}
+.sw-gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:32px}
+.sw-gallery-card{overflow:hidden;border:1px solid #3c304e;border-radius:9px;background:#15111d}
+.sw-gallery-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#0a0910}
+.sw-gallery-card figcaption{padding:14px 17px;color:#c9bfd8;font:11px var(--sw-mono);letter-spacing:.04em}
+.sw-gallery-card-wide{grid-column:1/-1}
+.sw-gallery-note{margin:17px 0 0;color:#8f879c;font-size:11px;line-height:1.7}
+@media(max-width:650px){.sw-gallery-grid{grid-template-columns:1fr}.sw-gallery-card-wide{grid-column:auto}}
+
 </style>
 </head>
 <body class="sw-home">
@@ -100,6 +111,19 @@
 </div></div></section></section>
 <section class="sw-feature-section" id="features"><div class="sw-wrap"><div class="sw-section-heading"><div><div class="sw-eyebrow">EXPLORE THE EXPERIENCE</div><h2>Everything you need.<br><span>One place.</span></h2></div><p>Your launcher, account portal and release information — connected in one straightforward hub.</p></div>
 <div class="sw-feature-grid"><article class="sw-feature-card"><div class="sw-feature-icon">▣</div><span class="sw-card-index">01 / LAUNCHER</span><h3>Your desktop starting point</h3><p>Get the official Windows launcher from the Silverware release feed.</p><div class="sw-card-arrow">↗</div></article><article class="sw-feature-card"><div class="sw-feature-icon">⟳</div><span class="sw-card-index">02 / RELEASES</span><h3>Always up to date</h3><p>See the latest published launcher build and read its release notes.</p><div class="sw-card-arrow">↗</div></article><article class="sw-feature-card"><div class="sw-feature-icon">◎</div><span class="sw-card-index">03 / ACCOUNT</span><h3>Account and access</h3><p>Use the account portal to sign in and manage your Silverware access.</p><div class="sw-card-arrow">↗</div></article></div></div></section>
+
+<section class="sw-gallery-section" id="showcase"><div class="sw-wrap">
+<div class="sw-section-heading"><div><div class="sw-eyebrow">THE SHOWCASE</div><h2>Inside <span>Silverware.</span></h2></div><p>A closer look at the launcher, profiles and access experience.</p></div>
+<div class="sw-gallery-grid">
+<figure class="sw-gallery-card sw-gallery-card-wide"><img loading="lazy" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3KYtB6RsaqtBIWodliKwdwfLMFD/cd9fc6ba-9ffc-4dde-82fe-aee346a9e485.webp" alt="Silverware launcher home screen"><figcaption>01 / SILVERWARE LAUNCHER — HOME</figcaption></figure>
+<figure class="sw-gallery-card"><img loading="lazy" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3KYtB6RsaqtBIWodliKwdwfLMFD/11e19cb4-c3bc-4eac-b4f5-c75c840aeb4b.webp" alt="Silverware launcher profile selection"><figcaption>02 / LOCAL PROFILES</figcaption></figure>
+<figure class="sw-gallery-card"><img loading="lazy" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3KYtB6RsaqtBIWodliKwdwfLMFD/01f5d875-09d1-4189-aea3-97c0488e762f.webp" alt="Silverware lifetime access screen"><figcaption>03 / LIFETIME ACCESS</figcaption></figure>
+<figure class="sw-gallery-card"><img loading="lazy" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3KYtB6RsaqtBIWodliKwdwfLMFD/d2e5d665-15fd-409b-bc36-60f4f7252e1b.webp" alt="Silverware 24 hour access screen"><figcaption>04 / 24-HOUR ACCESS</figcaption></figure>
+<figure class="sw-gallery-card"><img loading="lazy" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3KYtB6RsaqtBIWodliKwdwfLMFD/31ded5fb-2e4b-4e43-ad82-e30064988582.webp" alt="Earlier Silverware launcher workspace screenshot"><figcaption>05 / EARLIER WORKSPACE REFERENCE</figcaption></figure>
+</div>
+<p class="sw-gallery-note">The earlier workspace image is included as a historical reference; the refreshed desktop launcher removes its process browser and DLL-browsing controls.</p>
+</div></section>
+
 <section class="sw-download-section" id="downloads"><div class="sw-wrap"><div class="sw-section-heading sw-download-heading"><div><div class="sw-eyebrow">GET STARTED</div><h2>Get Silverware<br><span>on your PC.</span></h2></div><p>Download the official Windows launcher from the latest project release. The download appears here when an installer is available.</p></div>
 <div class="sw-release-card"><div class="sw-release-left"><div class="sw-release-label"><span></span> OFFICIAL RELEASE FEED <b>WINDOWS</b></div><h3 id="release-title">Checking latest release…</h3><p id="release-description">Connecting to the Silverware launcher release feed.</p><div class="sw-release-meta"><span id="release-version">VERSION —</span><span id="release-date">DATE —</span></div></div><div class="sw-release-right"><a id="download-button" class="sw-btn sw-btn-primary disabled" href="https://github.com/jlabisdabest-sudo/silverware-launcher/releases" target="_blank" rel="noreferrer">Checking download…</a><a class="sw-release-all" href="https://github.com/jlabisdabest-sudo/silverware-launcher/releases" target="_blank" rel="noreferrer">View all releases ↗</a></div></div>
 <p class="sw-download-note">This page only offers the Windows launcher installer. Internal DLLs and source archives are not listed as downloads.</p></div></section>
