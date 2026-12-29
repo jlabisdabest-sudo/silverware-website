@@ -16,7 +16,7 @@ form?.addEventListener("submit", async (event) => {
     const token = document.querySelector('[name="cf-turnstile-response"]')?.value || "";
     const res = await fetch(`${API}/api/free/start`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, turnstileToken: token })
+      body: JSON.stringify({ email: email || null, turnstileToken: token })
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Free access is not available");
@@ -47,7 +47,7 @@ async function pollForKey() {
         document.getElementById("issued-key").textContent = data.key;
         document.getElementById("issued-expiry").textContent = "Expires: " + new Date(data.expiresAt).toLocaleString();
         resultBox.hidden = false;
-        message.textContent = "KEY ISSUED — ALSO SENT TO YOUR EMAIL.";
+        message.textContent = data.emailSent ? "KEY ISSUED — EMAIL SENT." : "KEY ISSUED — COPY YOUR KEY BELOW. NO EMAIL WAS REQUESTED.";
         polling = false;
         return;
       }
