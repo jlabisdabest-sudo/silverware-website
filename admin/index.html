@@ -91,7 +91,11 @@
 <div id="tab-actions" hidden>
 <div class="sponsor-placeholder">
 <b>ISSUE A 24-HOUR KEY</b>
+<form id="issue-24-form" class="key-form" onsubmit="return false">
+<input id="issue-24-email" type="email" placeholder="email (optional)" autocomplete="off">
 <button class="button primary" id="issue-24" type="button">Create key</button>
+</form>
+<p class="dll-description">Email is optional. Leave it blank to create a 24-hour key without sending an email.</p>
 <p id="issued-key"></p>
 </div>
 
