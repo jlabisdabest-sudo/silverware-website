@@ -169,7 +169,7 @@ async function createLifetimeKey(event) {
     return;
   }
 
-  if(email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) {
+  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     output.textContent="ENTER A VALID EMAIL ADDRESS.";
     msg("admin-msg","ENTER A VALID EMAIL ADDRESS.");
     return;
