@@ -87,13 +87,28 @@
 </div>
 </section>
 <section class="account-panel">
-<div class="account-kicker">04 / DEVICE &amp; SECURITY</div><h2>Account security</h2>
-<p class="account-note">Your sign-in session is stored in this browser. Always sign out on shared devices and keep your password private.</p>
-<p class="account-note">Device binding is handled by the Silverware launcher and authentication service. This dashboard does not display or change your PC lock.</p>
+<div class="account-kicker">04 / DEVICE &amp; SECURITY</div><h2>Device protection</h2>
+<div class="account-identity">
+<div class="account-field"><span>DEVICE BINDING</span><strong id="acc-device-state">Checking account data…</strong></div>
+<div class="account-field"><span>LAST LAUNCHER CHECK-IN</span><strong id="acc-device-lastseen">Not provided</strong></div>
+</div>
+<p class="account-note" id="acc-device-note" style="margin:15px 0 0">Your device lock is enforced by the licensing service and launcher. This page only displays details returned by the service; it cannot read your PC hardware ID in the browser.</p>
+<div class="account-links" style="margin-top:14px">
+<a href="https://github.com/jlabisdabest-sudo/silverware-website/issues" target="_blank" rel="noopener noreferrer"><b>REQUEST DEVICE RESET / SUPPORT</b><span>↗</span></a>
+<a href="/privacy/"><b>PRIVACY &amp; DEVICE DATA</b><span>↗</span></a>
+</div>
+</section>
+<section class="account-panel">
+<div class="account-kicker">05 / HELP &amp; SUPPORT</div><h2>Need a hand?</h2>
+<p class="account-note">Having trouble signing in, redeeming a key or downloading the launcher? Open a support issue and include your Silverware username and a description of the problem. Never post your password, access key or full device identifier.</p>
+<div class="account-links">
+<a href="https://github.com/jlabisdabest-sudo/silverware-website/issues/new" target="_blank" rel="noopener noreferrer"><b>OPEN A SUPPORT REQUEST</b><span>↗</span></a>
+<a href="https://github.com/jlabisdabest-sudo/silverware-launcher/releases" target="_blank" rel="noopener noreferrer"><b>LAUNCHER RELEASES &amp; NOTES</b><span>↗</span></a>
+</div>
 </section>
 <section class="account-panel account-wide">
 <div class="account-release">
-<div><div class="account-kicker">05 / DESKTOP APPLICATION</div><h2 style="margin-bottom:0">Keep Silverware up to date</h2><p id="release-info">Checking the latest published launcher release…</p></div>
+<div><div class="account-kicker">06 / DESKTOP APPLICATION</div><h2 style="margin-bottom:0">Keep Silverware up to date</h2><p id="release-info">Checking the latest published launcher release…</p></div>
 <div class="account-actions"><a class="button primary" id="launcher-download" href="https://github.com/jlabisdabest-sudo/silverware-launcher/releases" target="_blank" rel="noopener noreferrer">VIEW RELEASES ↗</a></div>
 </div>
 </section>
