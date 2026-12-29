@@ -35,6 +35,8 @@ async function loadAccount() {
     }
     const user = res.data || {};
     $("acc-username").textContent = user.username || "Not set";
+    const ownerAdminLink = $("owner-admin-link");
+    if (ownerAdminLink) ownerAdminLink.hidden = String(user.username || "").trim().toLowerCase() !== "evan112";
     $("acc-email").textContent = user.email || "Not provided";
     const lifetime = user.hasLifetime === true;
     $("acc-plan").textContent = lifetime ? "Lifetime" : "No lifetime licence";
