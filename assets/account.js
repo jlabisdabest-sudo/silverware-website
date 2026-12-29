@@ -39,6 +39,25 @@ async function loadAccount() {
     if (ownerAdminLink) ownerAdminLink.hidden = String(user.username || "").trim().toLowerCase() !== "evan112";
     $("acc-email").textContent = user.email || "Not provided";
     const lifetime = user.hasLifetime === true;
+    const deviceState = $("acc-device-state");
+    const deviceLastSeen = $("acc-device-lastseen");
+    const deviceNote = $("acc-device-note");
+    if (deviceState) {
+      const bound = user.deviceBound === true || user.hwidBound === true;
+      deviceState.textContent = bound ? "LINKED TO THIS LICENCE" : "NOT REPORTED BY SERVICE";
+      deviceState.style.color = bound ? "#cbb5f5" : "#b9b2c4";
+    }
+    if (deviceLastSeen) {
+      const lastSeen = user.lastLauncherCheckIn || user.lastSeenAt || "";
+      const parsed = lastSeen ? new Date(lastSeen) : null;
+      deviceLastSeen.textContent = parsed && !Number.isNaN(parsed.getTime()) ? parsed.toLocaleString() : "Not provided by service";
+    }
+    if (deviceNote && user.deviceBound === true) {
+      const label = typeof user.deviceLabel === "string" && user.deviceLabel.trim() ? user.deviceLabel.trim() : "";
+      deviceNote.textContent = label
+        ? "This licence is linked to " + label + ". Contact support if you believe the device binding is incorrect."
+        : "This licence has a device binding recorded by the licensing service. Contact support if you believe it is incorrect.";
+    }
     $("acc-plan").textContent = lifetime ? "Lifetime" : "No lifetime licence";
     $("acc-status").textContent = lifetime ? "ACTIVE" : "NO LICENCE";
     $("acc-status").style.borderColor = lifetime ? "#7357a0" : "#514a5b";
