@@ -153,12 +153,33 @@ $("verification-form").addEventListener("submit", async event => {
 });
 renderMode();
 
-// Google-verified addresses are trusted as verified by the Worker.
+// Google sign-in can require a second, six-digit email verification step.
+// The Worker must return { verificationRequired: true, email } without a session token
+// and send the code through the existing Resend-backed verification flow.
 let googleCredential = null;
 function finishLogin(data) { SW.setToken(data.token); location.href = next; }
+function showGoogleEmailCode(email) {
+  pendingVerificationEmail = String(email || "").trim();
+  if (!pendingVerificationEmail) {
+    $("auth-message").textContent = "THE SERVER DID NOT RETURN THE GOOGLE ACCOUNT EMAIL.";
+    return;
+  }
+  $("verification-email").textContent = pendingVerificationEmail;
+  $("verification-notice").hidden = false;
+  $("auth-form").hidden = true;
+  $("google-area").hidden = true;
+  $("google-setup").hidden = true;
+  document.querySelector(".auth-tabs").hidden = true;
+  $("auth-message").textContent = "ENTER THE 6-DIGIT CODE WE SENT TO YOUR EMAIL.";
+  $("verification-code").focus();
+}
 async function sendGoogle(extra) {
   const msg = $("auth-message");
   const result = await SW.call("/api/google", { method: "POST", body: { credential: googleCredential, ...extra } });
+  if (result.ok && result.data.verificationRequired) {
+    showGoogleEmailCode(result.data.email || (extra && extra.email));
+    return;
+  }
   if (result.ok && result.data.token) return finishLogin(result.data);
   if (result.ok && result.data.needsSetup) {
     $("google-email").textContent = result.data.email;
