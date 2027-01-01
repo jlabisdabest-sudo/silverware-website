@@ -38,19 +38,24 @@ async function loadAccount() {
     const ownerAdminLink = $("owner-admin-link");
     if (ownerAdminLink) ownerAdminLink.hidden = String(user.username || "").trim().toLowerCase() !== "evan112";
     $("acc-email").textContent = user.email || "Not provided";
+    const emailVerified = $("acc-email-verified");
+    if (emailVerified) {
+      emailVerified.textContent = user.emailVerified === true ? "VERIFIED" : "NOT VERIFIED";
+      emailVerified.style.color = user.emailVerified === true ? "#cbb5f5" : "#ffb3a7";
+    }
     const lifetime = user.hasLifetime === true;
     const deviceState = $("acc-device-state");
     const deviceLastSeen = $("acc-device-lastseen");
     const deviceNote = $("acc-device-note");
     if (deviceState) {
       const bound = user.deviceBound === true || user.hwidBound === true;
-      deviceState.textContent = bound ? "LINKED TO THIS LICENCE" : "NOT REPORTED BY SERVICE";
+      deviceState.textContent = bound ? "LINKED TO THIS LICENCE" : (lifetime ? "NOT YET LINKED" : "NOT APPLICABLE");
       deviceState.style.color = bound ? "#cbb5f5" : "#b9b2c4";
     }
     if (deviceLastSeen) {
       const lastSeen = user.lastLauncherCheckIn || user.lastSeenAt || "";
       const parsed = lastSeen ? new Date(lastSeen) : null;
-      deviceLastSeen.textContent = parsed && !Number.isNaN(parsed.getTime()) ? parsed.toLocaleString() : "Not provided by service";
+      deviceLastSeen.textContent = parsed && !Number.isNaN(parsed.getTime()) ? parsed.toLocaleString() : "Not tracked yet";
     }
     if (deviceNote && user.deviceBound === true) {
       const label = typeof user.deviceLabel === "string" && user.deviceLabel.trim() ? user.deviceLabel.trim() : "";
